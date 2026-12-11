@@ -1,0 +1,3905 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>WORLD FISHING</title>
+<style>
+  :root {
+    --bg-top: #07192b;
+    --bg-mid: #0c3152;
+    --water-top: #0d6e9c;
+    --water-bot: #04253d;
+    --panel: rgba(8, 22, 38, 0.9);
+    --panel-border: rgba(140, 215, 255, 0.22);
+    --accent: #38bdf8;
+    --accent-2: #fbbf24;
+    --good: #22c55e;
+    --danger: #ef4444;
+    --text: #f0f9ff;
+    --muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 46%, var(--water-top) 47%, var(--water-bot) 100%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  #game-app {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .top-bar {
+    position: relative;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    min-height: 48px;
+    background: linear-gradient(180deg, rgba(5, 15, 28, 0.88), rgba(5, 15, 28, 0.35));
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .hud-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
+  }
+
+  .coin-pill {
+    color: #fde047;
+    border-color: rgba(251, 191, 36, 0.42);
+    max-width: none;
+  }
+
+  .lvl-pill {
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.45);
+    max-width: none;
+  }
+
+  .menu-toggle-btn {
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(125, 211, 252, 0.5);
+    background: rgba(11, 32, 56, 0.96);
+    color: #e0f2fe;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.35);
+    flex-shrink: 0;
+  }
+
+  .menu-toggle-btn:active {
+    transform: scale(0.96);
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 40;
+    min-width: 175px;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(7, 20, 36, 0.98);
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    box-shadow: 0 14px 32px rgba(0,0,0,0.55);
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dropdown-menu.open {
+    display: flex;
+  }
+
+  .menu-item-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 14px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .menu-item-btn:hover {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+
+  .overlay-panel {
+    position: fixed;
+    inset: 52px 10px 10px 10px;
+    z-index: 35;
+    display: none;
+    flex-direction: column;
+    border-radius: 18px;
+    background: rgba(6, 18, 32, 0.97);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    overflow: hidden;
+  }
+
+  .overlay-panel.open {
+    display: flex;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(12, 32, 56, 0.75);
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(20, 46, 74, 0.9);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-gold {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+    border-color: #fde68a;
+    color: #09131f;
+  }
+
+  .btn-green {
+    background: linear-gradient(180deg, #22c55e, #16a34a);
+    border-color: #86efac;
+    color: #06180d;
+  }
+
+  .btn-close {
+    background: rgba(127, 29, 29, 0.6);
+    border-color: rgba(248, 113, 113, 0.45);
+  }
+
+  .panel-body {
+    flex: 1;
+    padding: 12px 14px;
+    overflow-y: auto;
+  }
+
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .card {
+    background: rgba(13, 33, 56, 0.88);
+    border: 1px solid rgba(125, 211, 252, 0.18);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .card-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .card-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  .rarity-badge {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .r-common { background: rgba(148,163,184,0.2); color: #cbd5e1; }
+  .r-uncommon { background: rgba(34,197,94,0.2); color: #86efac; }
+  .r-rare { background: rgba(56,189,248,0.22); color: #7dd3fc; }
+  .r-epic { background: rgba(168,85,247,0.24); color: #d8b4fe; }
+  .r-legendary { background: rgba(251,191,36,0.25); color: #fde047; }
+  .r-mythic { background: rgba(244,63,94,0.26); color: #fda4af; }
+  .r-secret { background: rgba(16,185,129,0.28); color: #6ee7b7; border: 1px solid rgba(110,231,183,0.45); }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 6px 12px 10px 12px;
+    gap: 10px;
+  }
+
+  .pier-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 190px;
+    height: 92px;
+    z-index: 7;
+    pointer-events: none;
+  }
+
+  .map-badge-strip {
+    position: relative;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #e0f2fe;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(7, 21, 38, 0.72);
+    border: 1px solid rgba(125, 211, 252, 0.2);
+  }
+
+  .horizon-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 56%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgba(186, 230, 253, 0.65), transparent);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+    pointer-events: none;
+  }
+
+  .xp-bar-wrap {
+    position: relative;
+    z-index: 12;
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    background: rgba(7, 21, 38, 0.82);
+    border: 1px solid rgba(125, 211, 252, 0.22);
+  }
+
+  .xp-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #bae6fd;
+  }
+
+  .xp-track {
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #818cf8 60%, #fbbf24 100%);
+    transition: width 0.2s ease;
+  }
+
+  .spotlight-box {
+    position: relative;
+    z-index: 12;
+    min-height: 64px;
+    max-width: 440px;
+    width: 100%;
+    padding: 9px 16px;
+    border-radius: 16px;
+    background: rgba(7, 21, 38, 0.84);
+    border: 1px solid rgba(125, 211, 252, 0.28);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    text-align: left;
+    overflow: hidden;
+  }
+
+  .map-bg-shapes {
+    display: none;
+  }
+
+  .spotlight-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .spotlight-emoji {
+    font-size: 28px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .spotlight-title {
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .spotlight-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .rod-visual-wrap {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    z-index: 13;
+    width: 240px;
+    height: 164px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    transform-origin: 82% 84%;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .rod-visual-wrap.windup {
+    animation: rodBackSwing 0.32s ease-out forwards;
+  }
+
+  .rod-visual-wrap.casting-forward {
+    animation: rodForwardCast 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .rod-visual-wrap.reeling {
+    animation: rodPullingLift 0.48s ease-in-out infinite alternate;
+  }
+
+  .rod-visual-wrap.landing-fish {
+    animation: rodExtractOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes rodBackSwing {
+    0% { transform: rotate(0deg) translate(0, 0); }
+    100% { transform: rotate(24deg) translate(10px, 6px); }
+  }
+
+  @keyframes rodForwardCast {
+    0% { transform: rotate(24deg) translate(10px, 6px); }
+    65% { transform: rotate(-19deg) translate(-8px, 5px); }
+    100% { transform: rotate(-8deg) translate(-4px, 4px); }
+  }
+
+  @keyframes rodPullingLift {
+    0% { transform: rotate(4deg) translate(2px, -3px); }
+    100% { transform: rotate(15deg) translate(5px, -9px); }
+  }
+
+  @keyframes rodExtractOut {
+    0% { transform: rotate(12deg) translate(4px, -7px); }
+    55% { transform: rotate(22deg) translate(8px, -14px); }
+    100% { transform: rotate(14deg) translate(5px, -8px); }
+  }
+
+  .hooked-fish-stage {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 26;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: rgba(7, 21, 38, 0.94);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    pointer-events: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  .fish-info-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .fish-info-row {
+    color: #e0f2fe;
+  }
+
+  .fish-info-coins {
+    color: #fde047;
+  }
+
+  .hooked-fish-stage.active {
+    display: flex;
+    animation: hookedPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes hookedPop {
+    0% { transform: translate(-50%, -20%) scale(0.75); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+
+  .fish-eye-lid {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fishBlinkAnim 3.2s infinite;
+  }
+
+  @keyframes fishBlinkAnim {
+    0%, 92%, 100% { transform: scaleY(0.05); opacity: 0; }
+    95%, 97% { transform: scaleY(1); opacity: 1; }
+  }
+
+  .fish-eye-pupil {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fishPupilBlink 3.2s infinite;
+  }
+
+  @keyframes fishPupilBlink {
+    0%, 92%, 100% { transform: scaleY(1); opacity: 1; }
+    95%, 97% { transform: scaleY(0.08); opacity: 0.15; }
+  }
+
+  .ripple {
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    width: 24px;
+    height: 10px;
+    border: 2px solid rgba(186, 230, 253, 0.8);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ripple.active {
+    animation: rippleAnim 0.9s ease-out forwards;
+  }
+
+  @keyframes rippleAnim {
+    0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+  }
+
+  .bottom-bar {
+    position: relative;
+    z-index: 25;
+    padding: 8px 16px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 66px;
+    background: linear-gradient(0deg, rgba(3, 12, 22, 0.92), rgba(3, 12, 22, 0.25));
+  }
+
+  .cast-btn {
+    padding: 11px 32px;
+    border-radius: 999px;
+    border: 1px solid #bae6fd;
+    background: linear-gradient(180deg, #0ea5e9, #0284c7);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(2, 132, 199, 0.45);
+  }
+
+  .cast-btn:disabled {
+    opacity: 0.65;
+    cursor: default;
+  }
+
+  .cast-power-wrap {
+    display: none;
+    position: relative;
+    z-index: 28;
+    width: 100%;
+    max-width: 440px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: rgba(5, 16, 30, 0.92);
+    border: 1px solid rgba(186, 230, 253, 0.42);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  }
+
+  .cast-power-wrap.active {
+    display: flex;
+  }
+
+  .cast-power-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #e0f2fe;
+    line-height: 1.1;
+    letter-spacing: 0.2px;
+  }
+
+  .cast-power-track {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #22c55e 0% 32%, #eab308 32% 58%, #f97316 58% 78%, #ef4444 78% 100%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    overflow: hidden;
+  }
+
+  .cast-power-marker {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: #ffffff;
+    box-shadow: 0 0 6px #ffffff;
+    left: 0%;
+  }
+
+  .catch-meter-wrap {
+    display: none;
+    width: 100%;
+    max-width: 520px;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .catch-meter-wrap.active {
+    display: flex;
+  }
+
+  .catch-track {
+    position: relative;
+    width: 100%;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(186, 230, 253, 0.4);
+    overflow: hidden;
+  }
+
+  .target-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(34, 197, 94, 0.35);
+    border-left: 2px solid #4ade80;
+    border-right: 2px solid #4ade80;
+  }
+
+  .cursor-marker {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 8px;
+    margin-left: -4px;
+    border-radius: 999px;
+    background: #fbbf24;
+    box-shadow: 0 0 10px #fde047;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #22c55e);
+    transition: width 0.05s linear;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(10, 26, 46, 0.96);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    color: #f0f9ff;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .chip-btn {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 34, 58, 0.8);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .chip-btn.active {
+    background: rgba(56, 189, 248, 0.24);
+    border-color: #7dd3fc;
+    color: #ffffff;
+  }
+
+  .pay-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(2, 8, 16, 0.78);
+    backdrop-filter: blur(4px);
+  }
+
+  .pay-modal-backdrop.open {
+    display: flex;
+  }
+
+  .pay-modal-box {
+    width: 100%;
+    max-width: 360px;
+    padding: 16px;
+    border-radius: 16px;
+    background: rgba(8, 23, 42, 0.98);
+    border: 1px solid rgba(125, 211, 252, 0.45);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pay-card-num {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: #fde047;
+    background: rgba(15, 34, 58, 0.95);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    border-radius: 10px;
+    padding: 9px 12px;
+    text-align: center;
+  }
+
+  @keyframes adminFishRevealPop {
+    0% { transform: translate(-50%, -25%) scale(0.55) rotate(-6deg); opacity: 0; }
+    60% { transform: translate(-50%, -52%) scale(1.1) rotate(3deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .hooked-fish-stage.admin-catch-anim {
+    border-color: #fde047;
+    box-shadow: 0 0 28px rgba(250, 204, 21, 0.85), 0 0 48px rgba(192, 132, 252, 0.65);
+    background: radial-gradient(circle at top, rgba(88, 28, 135, 0.96), rgba(7, 21, 38, 0.97));
+    animation: adminFishRevealPop 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+  }
+
+  #game-app.admin-bg-active::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+      radial-gradient(2px 2px at 14% 18%, rgba(253, 224, 71, 0.85) 50%, transparent 100%),
+      radial-gradient(2.5px 2.5px at 82% 14%, rgba(232, 121, 249, 0.9) 50%, transparent 100%),
+      radial-gradient(2px 2px at 28% 36%, rgba(125, 211, 252, 0.85) 50%, transparent 100%),
+      radial-gradient(3px 3px at 72% 32%, rgba(253, 224, 71, 0.9) 50%, transparent 100%),
+      radial-gradient(2px 2px at 50% 12%, rgba(255, 255, 255, 0.95) 50%, transparent 100%),
+      linear-gradient(rgba(250, 204, 21, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(192, 132, 252, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    animation: adminSkyPulse 4.5s ease-in-out infinite alternate;
+  }
+
+  #game-app.admin-bg-active .horizon-line {
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #fde047, #e879f9, #38bdf8, transparent);
+    box-shadow: 0 0 24px rgba(250, 204, 21, 0.85), 0 0 42px rgba(192, 132, 252, 0.7);
+  }
+
+  #game-app.admin-bg-active .spotlight-box {
+    border-color: rgba(250, 204, 21, 0.65);
+    box-shadow: 0 0 24px rgba(168, 85, 247, 0.4), inset 0 0 18px rgba(250, 204, 21, 0.14);
+  }
+
+  #game-app.admin-bg-active .map-badge-strip {
+    border-color: rgba(250, 204, 21, 0.7);
+    color: #fef08a;
+    background: rgba(34, 10, 58, 0.88);
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+  }
+
+  @keyframes adminSkyPulse {
+    0% { opacity: 0.72; }
+    100% { opacity: 1; }
+  }
+
+  .target-zone.yellow-catch-zone {
+    background: rgba(250, 204, 21, 0.42);
+    border-left: 2px solid #fde047;
+    border-right: 2px solid #fde047;
+    box-shadow: inset 0 0 10px rgba(250, 204, 21, 0.55);
+  }
+
+</style>
+</head>
+<body>
+<div id="game-app">
+  <header class="top-bar">
+    <div class="hud-left">
+      <div class="pill" id="hud-location">🌊 Локація</div>
+      <div class="pill" id="hud-rod">🎣 Вудка</div>
+    </div>
+
+    <div class="hud-center" style="gap:5px;">
+      <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Меню">&lt;&gt;</button>
+      <button class="menu-toggle-btn" id="lang-toggle-btn" type="button" style="padding:5px 10px;letter-spacing:0.5px;font-size:12px;" aria-label="Language">УКР</button>
+    </div>
+
+    <div class="hud-right">
+      <div class="pill lvl-pill" id="hud-lvl">⭐ Р.1</div>
+      <div class="pill coin-pill" id="hud-coins">🪙 1</div>
+    </div>
+  </header>
+
+  <nav class="dropdown-menu" id="dropdown-menu">
+    <button class="menu-item-btn" data-open="shop">•Магазин</button>
+    <button class="menu-item-btn" data-open="donate" style="color:#f0abfc;">💎 Донат</button>
+    <button class="menu-item-btn" data-open="index">•Індекс</button>
+    <button class="menu-item-btn" data-open="maps">•Карти</button>
+  </nav>
+
+  <main class="stage">
+    <div class="xp-bar-wrap" id="xp-bar-wrap">
+      <div class="xp-bar-labels">
+        <span id="xp-lvl-label">⭐ Рівень 1</span>
+        <span id="xp-text">0 / 100 XP</span>
+      </div>
+      <div class="xp-track">
+        <div class="xp-fill" id="xp-fill"></div>
+      </div>
+    </div>
+
+    <div class="map-badge-strip" id="map-badge-strip">🌊 Тиха Річка · Прісна вода · x1.0</div>
+    <div class="horizon-line"></div>
+    <div class="ripple" id="ripple"></div>
+
+    <div class="spotlight-box shape-wave" id="spotlight-box">
+      <div class="map-bg-shapes" id="map-bg-shapes" aria-hidden="true"></div>
+      <div class="spotlight-emoji" id="spotlight-emoji" style="position:relative;z-index:2;">🎣</div>
+      <div class="spotlight-content">
+        <div class="spotlight-title" id="spotlight-title">Готовий до закидання</div>
+        <div class="spotlight-sub" id="spotlight-sub">Натисни «Закинути» внизу, а під час клювання утримуй для руху вправо, відпусти — вліво</div>
+      </div>
+    </div>
+
+    <div class="pier-wrap" id="pier-wrap" aria-hidden="true">
+      <svg viewBox="0 0 340 112" width="100%" height="100%">
+        <defs>
+          <linearGradient id="pierDeckGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#854d0e" />
+            <stop offset="100%" stop-color="#5c3309" />
+          </linearGradient>
+          <linearGradient id="pierPostGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#451a03" />
+            <stop offset="100%" stop-color="#1c0a00" />
+          </linearGradient>
+        </defs>
+        <rect x="46" y="44" width="18" height="68" rx="3" fill="url(#pierPostGrad)" />
+        <rect x="276" y="44" width="18" height="68" rx="3" fill="url(#pierPostGrad)" />
+        <polygon points="18,34 322,34 334,54 6,54" fill="url(#pierDeckGrad)" stroke="#a16207" stroke-width="1.5" />
+        <line x1="58" y1="34" x2="52" y2="54" stroke="#3b1d06" stroke-width="2" />
+        <line x1="114" y1="34" x2="112" y2="54" stroke="#3b1d06" stroke-width="2" />
+        <line x1="170" y1="34" x2="170" y2="54" stroke="#3b1d06" stroke-width="2" />
+        <line x1="226" y1="34" x2="228" y2="54" stroke="#3b1d06" stroke-width="2" />
+        <line x1="282" y1="34" x2="288" y2="54" stroke="#3b1d06" stroke-width="2" />
+      </svg>
+    </div>
+
+    <div class="hooked-fish-stage" id="hooked-fish-stage" aria-live="polite">
+      <div id="hooked-fish-artwork"></div>
+      <div class="fish-info-col" id="hooked-fish-info"></div>
+    </div>
+
+    <div class="cast-power-wrap" id="cast-power-wrap">
+      <div class="cast-power-header">
+        <span id="cast-zone-label">🟢 Green</span>
+        <span>🔴 = +50 XP</span>
+      </div>
+      <div class="cast-power-track" id="cast-power-track">
+        <div class="cast-power-marker" id="cast-power-marker"></div>
+      </div>
+    </div>
+
+    <div id="rod-ability-bar" style="display:none;position:relative;z-index:14;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" id="btn-rod-color" type="button" style="background:rgba(126,34,206,0.9);border-color:#e879f9;color:#fae8ff;font-size:12px;padding:5px 10px;">🎨 Колір вудки</button>
+      <button class="btn" id="btn-rod-luck50" type="button" style="background:rgba(147,51,234,0.92);border-color:#fde047;color:#fef9c3;font-size:12px;padding:5px 10px;">🍀 Удача x50 (5с)</button>
+    </div>
+
+    <div class="rod-visual-wrap" id="rod-visual-wrap">
+      <svg id="rod-svg" viewBox="0 0 240 164" width="240" height="164" aria-hidden="true">
+        <defs>
+          <linearGradient id="rodGrad" x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop id="rod-stop-1" offset="0%" stop-color="#a16207" />
+            <stop id="rod-stop-2" offset="100%" stop-color="#eab308" />
+          </linearGradient>
+          <linearGradient id="rightSleeveGrad" x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#334155" />
+          </linearGradient>
+          <linearGradient id="rightSkinGrad" x1="100%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#d99b72" />
+            <stop offset="100%" stop-color="#f1c29b" />
+          </linearGradient>
+        </defs>
+        <line id="fishing-line" x1="42" y1="24" x2="42" y2="118" stroke="rgba(224,242,254,0.85)" stroke-width="1.8" stroke-dasharray="3 2" />
+        <g id="bobber-group">
+          <circle id="bobber" cx="42" cy="118" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.2" />
+        </g>
+        <g id="rod-body-group">
+          <path id="rod-shaft" d="M 156 122 Q 96 66 42 24" fill="none" stroke="url(#rodGrad)" stroke-width="6.2" stroke-linecap="round" />
+          <rect id="rod-handle" x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2" />
+          <circle id="rod-reel" cx="144" cy="110" r="7.5" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" />
+          <g id="rod-ornaments"></g>
+        </g>
+
+        <path d="M 218 148 L 166 106 L 148 122 L 186 152 Z" fill="url(#rightSleeveGrad)" stroke="#475569" stroke-width="1.3" />
+        <path d="M 168 108 C 158 98, 144 98, 136 106 C 130 113, 134 124, 144 128 L 152 122 Z" fill="url(#rightSkinGrad)" stroke="#b47b56" stroke-width="1.2" />
+        <rect x="136" y="102" width="13" height="5" rx="2.5" transform="rotate(34 142 104)" fill="#f1c29b" stroke="#b47b56" stroke-width="0.9" />
+        <rect x="133" y="108" width="13" height="5" rx="2.5" transform="rotate(34 139 110)" fill="#eab890" stroke="#b47b56" stroke-width="0.9" />
+
+        <path d="M 244 166 L 188 124 L 168 142 L 208 166 Z" fill="#172554" stroke="#475569" stroke-width="1.3" />
+        <path d="M 190 126 C 180 116, 165 116, 158 124 C 152 131, 156 142, 166 146 L 174 140 Z" fill="url(#rightSkinGrad)" stroke="#b47b56" stroke-width="1.2" />
+        <rect x="158" y="120" width="13" height="5" rx="2.5" transform="rotate(34 164 122)" fill="#f1c29b" stroke="#b47b56" stroke-width="0.9" />
+        <rect x="155" y="126" width="13" height="5" rx="2.5" transform="rotate(34 161 128)" fill="#eab890" stroke="#b47b56" stroke-width="0.9" />
+      </svg>
+    </div>
+  </main>
+
+  <footer class="bottom-bar">
+    <button class="cast-btn" id="cast-btn">Закинути</button>
+
+    <div class="catch-meter-wrap" id="catch-meter-wrap">
+      <div class="catch-track" id="catch-track">
+        <div class="target-zone" id="target-zone"></div>
+        <div class="cursor-marker" id="cursor-marker"></div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </footer>
+
+  <section class="overlay-panel" id="overlay-panel">
+    <div class="panel-header">
+      <div class="panel-title" id="panel-title">Розділ</div>
+      <div class="panel-actions" id="panel-actions"></div>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  </section>
+
+  <div class="pay-modal-backdrop" id="pay-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="pay-modal-box" style="max-width:380px;text-align:left;gap:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div id="pay-modal-title" style="font-size:16px;font-weight:900;color:#f0f9ff;">Оплата донату</div>
+        <span class="rarity-badge r-secret" id="pay-modal-badge">РЕАЛЬНА ОПЛАТА</span>
+      </div>
+      <div id="pay-modal-desc" style="font-size:13.5px;font-weight:800;color:#fde047;"></div>
+      <div id="pay-recipient-box" style="display:none;flex-direction:column;gap:5px;padding:8px 10px;border-radius:10px;background:rgba(15,34,58,0.92);border:1px solid rgba(251,191,36,0.38);">
+        <div style="font-size:11px;color:#94a3b8;font-weight:700;">Картка отримувача (зарахування коштів):</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span id="pay-recipient-card-text" style="font-size:14px;font-weight:900;letter-spacing:1.2px;color:#fde047;"></span>
+          <button type="button" id="pay-copy-card-btn" class="btn" style="padding:4px 8px;font-size:11px;">📋 Копіювати</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:#cbd5e1;line-height:1.4;">
+        Натисніть кнопку нижче, щоб відкрити сторінку оплати карткою. Кошти спишуться з картки покупця та надійдуть на вашу картку, після чого натисніть <b>«✅ Я оплатив»</b>.
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <a id="pay-link-card" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="text-align:center;text-decoration:none;padding:9px 12px;">💳 Оплатити карткою</a>
+        <a id="pay-link-mono" href="#" target="_blank" rel="noopener noreferrer" class="btn" style="text-align:center;text-decoration:none;padding:8px 12px;background:rgba(30,58,138,0.85);border-color:#93c5fd;">🏦 Оплатити через mono</a>
+      </div>
+      <div id="pay-status-msg" style="font-size:11.5px;color:#86efac;min-height:16px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
+        <button class="btn btn-green" id="pay-confirm-btn" type="button" style="padding:9px 12px;">✅ Я оплатив</button>
+        <button class="btn" id="pay-modal-close" type="button" style="padding:9px 12px;">Скасувати</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pay-modal-backdrop" id="owner-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="pay-modal-box" style="max-width:320px;text-align:center;gap:10px;">
+      <div style="font-size:15px;font-weight:900;color:#fde047;">👑 Вхід Власника</div>
+      <div style="font-size:12px;color:#cbd5e1;">Введи секретний PIN-код власника гри:</div>
+      <input type="password" inputmode="numeric" id="owner-pin-input" placeholder="PIN-код..." style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(251,191,36,0.55);background:rgba(6,16,30,0.95);color:#fde047;font-size:15px;font-weight:800;text-align:center;outline:none;-webkit-user-select:text;user-select:text;" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-gold" id="owner-pin-submit" type="button">Увійти</button>
+        <button class="btn" id="owner-pin-cancel" type="button">Скасувати</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pay-modal-backdrop" id="payout-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="pay-modal-box" style="max-width:370px;text-align:left;gap:10px;">
+      <div style="font-size:15px;font-weight:900;color:#fde047;">💳 Моя картка для виплат</div>
+      <div style="font-size:11.5px;color:#cbd5e1;line-height:1.35;">
+        Вкажіть номер вашої картки та платіжне посилання (mono-банка / LiqPay / WayForPay / Stripe), куди зараховуватимуться гроші гравців:
+      </div>
+      <label style="font-size:11.5px;font-weight:700;color:#bae6fd;">Номер вашої картки (16 цифр):</label>
+      <input type="text" inputmode="numeric" maxlength="23" id="payout-card-input" placeholder="0000 0000 0000 0000" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(251,191,36,0.55);background:rgba(6,16,30,0.95);color:#fde047;font-size:14px;font-weight:800;letter-spacing:1px;outline:none;-webkit-user-select:text;user-select:text;" />
+      <label style="font-size:11.5px;font-weight:700;color:#bae6fd;">Посилання на оплату карткою (LiqPay / Stripe / WayForPay):</label>
+      <input type="url" id="payout-card-url-input" placeholder="https://..." style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(125,211,252,0.45);background:rgba(6,16,30,0.95);color:#f0f9ff;font-size:12.5px;outline:none;-webkit-user-select:text;user-select:text;" />
+      <label style="font-size:11.5px;font-weight:700;color:#bae6fd;">Посилання на mono-банку / переказ на картку:</label>
+      <input type="url" id="payout-mono-url-input" placeholder="https://send.monobank.ua/..." style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(125,211,252,0.45);background:rgba(6,16,30,0.95);color:#f0f9ff;font-size:12.5px;outline:none;-webkit-user-select:text;user-select:text;" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+        <button class="btn btn-green" id="payout-save-btn" type="button">💾 Зберегти</button>
+        <button class="btn" id="payout-cancel-btn" type="button">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function () {
+
+  const I18N = {
+    uk: {
+      hudLocation: "🌊 Локація",
+      hudRod: "🎣 Вудка",
+      hudLvlShort: "Р.",
+      hudLvlInf: "Р.∞",
+      hudLvlFull: "⭐ Рівень",
+      hudLvlInfFull: "⭐ Рівень ∞ (OWNER)",
+      castBtn: "Закинути",
+      castingBtn: "Закидання...",
+      waitingBtn: "Очікування клювання...",
+      readyTitle: "Готовий до закидання",
+      readySub: "Натисни «Закинути» внизу, а під час клювання утримуй для руху вправо, відпусти — вліво",
+      menuShop: "•Магазин",
+      menuDonate: "💎 Донат",
+      menuIndex: "•Індекс",
+      menuMaps: "•Карти",
+      closeBtn: "Закрити",
+      sellBtn: "Продати",
+      equippedBtn: "Обрано",
+      equipRodBtn: "Взяти в руки",
+      equipBaitBtn: "Начепити",
+      buyBtn: "Купити",
+      invEmpty: "Інвентар порожній",
+      soldToast: (amt) => `Продано на +${amt} 🪙`,
+      noCoinsToast: "Недостатньо монет для XP",
+      levelUpToast: (lvl, xp) => `Новий рівень: ${lvl}! (+${xp} XP)`,
+      xpGainToast: (xp) => `+${xp} XP`,
+      equippedToast: (name) => `Взято: ${name}`,
+      baitToast: (name) => `Наживка: ${name}`,
+      boughtToast: (name) => `Куплено: ${name}`,
+      boughtBaitToast: (name) => `Куплено наживку: ${name}`,
+      mapChangedToast: (name) => `Карту змінено на: ${name}`,
+      waitCastToast: "Зачекай завершення поточного закидання",
+      allFishLabel: "Усі",
+      caughtTag: "✅ Спіймано",
+      basePriceLabel: "База",
+      allFishPool: "Риба: Уся (Звичайна–Секрет)",
+      mapCardPrefix: "Карта",
+      mapCardSub: (zone, mult) => `${zone} · Множник x${mult} · Риба: Уся (Звичайна–Секрет)`,
+      shopTitle: "🛒 Магазин",
+      indexTitle: "📖 Індекс риб",
+      donateTitle: "💎 Донат",
+      mapsTitle: "🗺️ Карти",
+      mapsCount: (n) => `${n} локацій`,
+      baitsSection: "🪱 Наживки",
+      zoneLabel: "Зона",
+      luckLabel: "Удача",
+      oscLabel: "Коливання",
+      priceLabel: "Ціна",
+      abilityLabel: "⚡ Здібність",
+      powerLabel: "Сила",
+      chargeTitle: "Шкала закиду зростає...",
+      chargeSub: "Відпусти на червоній зоні для Perfect (+50 XP)",
+      perfectToast: "Perfect! +50 XP",
+      perfectBonus: " · Perfect! +50 XP",
+      perfectLvlBonus: (lvl) => ` · Perfect! +50 XP · 🎉 Рівень ${lvl}`,
+      windupTitlePerfect: "Perfect!",
+      windupTitleZone: (lbl) => `Замах (${lbl})`,
+      windupSub: "Закидаємо вперед",
+      castWaterPerfect: "Perfect! Закинуто у воду",
+      castWaterNormal: "Закинуто вперед у воду...",
+      castWaterSub: (locName) => `Локація: ${locName}`,
+      biteTitle: "Є клювання! Витягуй на жовтій зоні!",
+      biteSub: "Утримуй — вправо · Відпусти — вліво (не на червоному)",
+      caught777Title: (xp) => `🎉 СЮРПРИЗ! Витягнуто #777 АДМІНСЬКА РИБА! (+${xp} XP)`,
+      caughtNormalTitle: (name, xp) => `Витягнуто: ${name}! (+${xp} XP)`,
+      caught777Toast: "👑 Витягнуто #777 Адмінську рибу!",
+      escapedTitle: (xp) => `Риба зірвалася (+${xp} XP за спробу)`,
+      escapedSub: "Промах на шкалі — серію до Адмінської скинуто (0/1)",
+      rarityNames: ["Звичайна", "Незвичайна", "Рідкісна", "Епічна", "Легендарна", "Міфічна", "Секрет", "ADMIN BOSS"],
+      habitats: {
+        "Прісна вода": "Прісна вода",
+        "Море": "Море",
+        "Тропіки": "Тропіки",
+        "Океан": "Океан",
+        "Полярні води": "Полярні води",
+        "Глибоководдя": "Глибоководдя",
+        "Глобальні води": "Глобальні води",
+        "Безодня Власника": "Безодня Власника"
+      },
+      rodColorToast: (name) => `Колір вудки: ${name}`,
+      luck50Toast: "🍀 Активовано Удача x50 на 5 секунд!",
+      copiedCardToast: "📋 Номер картки скопійовано",
+      ownerPinTitle: "👑 Вхід Власника",
+      ownerPinDesc: "Введи секретний PIN-код власника гри:",
+      ownerPinPlaceholder: "PIN-код...",
+      ownerPinEnter: "Увійти",
+      ownerPinCancel: "Скасувати",
+      wrongPinToast: "❌ Невірний PIN власника",
+      ownerModeToast: "👑 Режим Власника активовано!",
+      payBadge: "РЕАЛЬНА ОПЛАТА",
+      payChargeLabel: (amt) => `Списання з картки покупця: ${amt} грн`,
+      payRecipientLabel: "Картка отримувача (зарахування коштів):",
+      payCopyBtn: "📋 Копіювати",
+      payHelper: "Натисніть кнопку нижче, щоб відкрити сторінку оплати карткою. Кошти спишуться з картки покупця та надійдуть на вашу картку, після чого натисніть <b>«✅ Я оплатив»</b>.",
+      payCardBtn: (amt) => `💳 Оплатити карткою ${amt} грн`,
+      payMonoBtn: (amt) => `🏦 Оплатити через mono ${amt} грн`,
+      payNotConfigured: (lbl) => `${lbl} (не налаштовано)`,
+      payConfirmBtn: "✅ Я оплатив",
+      payCancelBtn: "Скасувати",
+      payMissingCfg: "Власник ще не вказав картку або платіжне посилання (у меню Донат → 🔑 → 💳 Моя картка).",
+      payUseLinkMsg: "Перейдіть за посиланням, введіть дані своєї картки та оплатіть рахунок.",
+      payUseCardMsg: "Перекажіть вказану суму на картку отримувача вище та натисніть «✅ Я оплатив».",
+      payFirstSetCard: "Спочатку вкажіть картку або платіжне посилання",
+      payCheckingMsg: "Перевіряємо списання коштів на сервері...",
+      payNotConfirmedMsg: "Списання ще не підтверджено. Завершіть оплату карткою і натисніть ще раз.",
+      payNetErrMsg: "Помилка з'єднання з сервером перевірки оплати.",
+      payoutTitle: "💳 Моя картка для виплат",
+      payoutDesc: "Вкажіть номер вашої картки та платіжне посилання (mono-банка / LiqPay / WayForPay / Stripe), куди зараховуватимуться гроші гравців:",
+      payoutCardLbl: "Номер вашої картки (16 цифр):",
+      payoutCardUrlLbl: "Посилання на оплату карткою (LiqPay / Stripe / WayForPay):",
+      payoutMonoUrlLbl: "Посилання на mono-банку / переказ на картку:",
+      payoutSaveBtn: "💾 Зберегти",
+      payoutSavedToast: "✅ Дані вашої картки збережено!",
+      donateRodName: "💎 Кристальний Титан (VIP)",
+      packs: [
+        { title: "Стартовий мішок монет", desc: "+25 000 монет" },
+        { title: "Скриня Магната", desc: "+250 000 монет + 500 XP" },
+        { title: "Максимум багатства", desc: "До 2 000 000 монет + 2 000 XP" }
+      ],
+      donateGotRodToast: "✅ Отримано: Кристальний Титан (VIP)",
+      donatePackToast: (desc) => `✅ ${desc}`
+    },
+    ru: {
+      hudLocation: "🌊 Локация",
+      hudRod: "🎣 Удочка",
+      hudLvlShort: "Ур.",
+      hudLvlInf: "Ур.∞",
+      hudLvlFull: "⭐ Уровень",
+      hudLvlInfFull: "⭐ Уровень ∞ (OWNER)",
+      castBtn: "Забросить",
+      castingBtn: "Заброс...",
+      waitingBtn: "Ожидание клёва...",
+      readyTitle: "Готов к забросу",
+      readySub: "Нажми «Забросить» внизу, а при клёве удерживай для движения вправо, отпусти — влево",
+      menuShop: "•Магазин",
+      menuDonate: "💎 Донат",
+      menuIndex: "•Индекс",
+      menuMaps: "•Карты",
+      closeBtn: "Закрыть",
+      sellBtn: "Продать",
+      equippedBtn: "Выбрано",
+      equipRodBtn: "Взять в руки",
+      equipBaitBtn: "Насадить",
+      buyBtn: "Купить",
+      invEmpty: "Инвентарь пуст",
+      soldToast: (amt) => `Продано на +${amt} 🪙`,
+      noCoinsToast: "Недостаточно монет для XP",
+      levelUpToast: (lvl, xp) => `Новый уровень: ${lvl}! (+${xp} XP)`,
+      xpGainToast: (xp) => `+${xp} XP`,
+      equippedToast: (name) => `Взято: ${name}`,
+      baitToast: (name) => `Наживка: ${name}`,
+      boughtToast: (name) => `Куплено: ${name}`,
+      boughtBaitToast: (name) => `Куплена наживка: ${name}`,
+      mapChangedToast: (name) => `Карта изменена на: ${name}`,
+      waitCastToast: "Дождись завершения текущего заброса",
+      allFishLabel: "Все",
+      caughtTag: "✅ Поймано",
+      basePriceLabel: "База",
+      allFishPool: "Рыба: Вся (Обычная–Секрет)",
+      mapCardPrefix: "Карта",
+      mapCardSub: (zone, mult) => `${zone} · Множитель x${mult} · Рыба: Вся (Обычная–Секрет)`,
+      shopTitle: "🛒 Магазин",
+      indexTitle: "📖 Индекс рыб",
+      donateTitle: "💎 Донат",
+      mapsTitle: "🗺️ Карты",
+      mapsCount: (n) => `${n} локаций`,
+      baitsSection: "🪱 Наживки",
+      zoneLabel: "Зона",
+      luckLabel: "Удача",
+      oscLabel: "Колебания",
+      priceLabel: "Цена",
+      abilityLabel: "⚡ Способность",
+      powerLabel: "Сила",
+      chargeTitle: "Шкала заброса растёт...",
+      chargeSub: "Отпусти на красной зоне для Perfect (+50 XP)",
+      perfectToast: "Perfect! +50 XP",
+      perfectBonus: " · Perfect! +50 XP",
+      perfectLvlBonus: (lvl) => ` · Perfect! +50 XP · 🎉 Уровень ${lvl}`,
+      windupTitlePerfect: "Perfect!",
+      windupTitleZone: (lbl) => `Замах (${lbl})`,
+      windupSub: "Забрасываем вперёд",
+      castWaterPerfect: "Perfect! Заброшено в воду",
+      castWaterNormal: "Заброшено вперёд в воду...",
+      castWaterSub: (locName) => `Локация: ${locName}`,
+      biteTitle: "Есть клёв! Тяни на жёлтой зоне!",
+      biteSub: "Удерживай — вправо · Отпусти — влево (не на красном)",
+      caught777Title: (xp) => `🎉 СЮРПРИЗ! Поймана #777 АДМИНСКАЯ РЫБА! (+${xp} XP)`,
+      caughtNormalTitle: (name, xp) => `Поймано: ${name}! (+${xp} XP)`,
+      caught777Toast: "👑 Поймана #777 Админская рыба!",
+      escapedTitle: (xp) => `Рыба сорвалась (+${xp} XP за попытку)`,
+      escapedSub: "Промах на шкале — серия до Админской сброшена (0/1)",
+      rarityNames: ["Обычная", "Необычная", "Редкая", "Эпическая", "Легендарная", "Мифическая", "Секрет", "ADMIN BOSS"],
+      habitats: {
+        "Прісна вода": "Пресная вода",
+        "Море": "Море",
+        "Тропіки": "Тропики",
+        "Океан": "Океан",
+        "Полярні води": "Полярные воды",
+        "Глибоководдя": "Глубоководье",
+        "Глобальні води": "Глобальные воды",
+        "Безодня Власника": "Бездна Владельца"
+      },
+      rodColorToast: (name) => `Цвет удочки: ${name}`,
+      luck50Toast: "🍀 Активирована Удача x50 на 5 секунд!",
+      copiedCardToast: "📋 Номер карты скопирован",
+      ownerPinTitle: "👑 Вход Владельца",
+      ownerPinDesc: "Введи секретный PIN-код владельца игры:",
+      ownerPinPlaceholder: "PIN-код...",
+      ownerPinEnter: "Войти",
+      ownerPinCancel: "Отмена",
+      wrongPinToast: "❌ Неверный PIN владельца",
+      ownerModeToast: "👑 Режим Владельца активирован!",
+      payBadge: "РЕАЛЬНАЯ ОПЛАТА",
+      payChargeLabel: (amt) => `Списание с карты покупателя: ${amt} грн`,
+      payRecipientLabel: "Карта получателя (зачисление средств):",
+      payCopyBtn: "📋 Копировать",
+      payHelper: "Нажмите кнопку ниже, чтобы открыть страницу оплаты картой. Средства спишутся с карты покупателя и поступят на вашу карту, после чего нажмите <b>«✅ Я оплатил»</b>.",
+      payCardBtn: (amt) => `💳 Оплатить картой ${amt} грн`,
+      payMonoBtn: (amt) => `🏦 Оплатить через mono ${amt} грн`,
+      payNotConfigured: (lbl) => `${lbl} (не настроено)`,
+      payConfirmBtn: "✅ Я оплатил",
+      payCancelBtn: "Отмена",
+      payMissingCfg: "Владелец ещё не указал карту или платёжную ссылку (в меню Донат → 🔑 → 💳 Моя карта).",
+      payUseLinkMsg: "Перейдите по ссылке, введите данные своей карты и оплатите счёт.",
+      payUseCardMsg: "Переведите указанную сумму на карту получателя выше и нажмите «✅ Я оплатил».",
+      payFirstSetCard: "Сначала укажите карту или платёжную ссылку",
+      payCheckingMsg: "Проверяем списание средств на сервере...",
+      payNotConfirmedMsg: "Списание ещё не подтверждено. Завершите оплату картой и нажмите ещё раз.",
+      payNetErrMsg: "Ошибка соединения с сервером проверки оплаты.",
+      payoutTitle: "💳 Моя карта для выплат",
+      payoutDesc: "Укажите номер вашей карты и платёжную ссылку (mono-банка / LiqPay / WayForPay / Stripe), куда будут зачисляться деньги игроков:",
+      payoutCardLbl: "Номер вашей карты (16 цифр):",
+      payoutCardUrlLbl: "Ссылка на оплату картой (LiqPay / Stripe / WayForPay):",
+      payoutMonoUrlLbl: "Ссылка на mono-банку / перевод на карту:",
+      payoutSaveBtn: "💾 Сохранить",
+      payoutSavedToast: "✅ Данные вашей карты сохранены!",
+      donateRodName: "💎 Кристальный Титан (VIP)",
+      packs: [
+        { title: "Стартовый мешок монет", desc: "+25 000 монет" },
+        { title: "Сундук Магната", desc: "+250 000 монет + 500 XP" },
+        { title: "Максимум богатства", desc: "До 2 000 000 монет + 2 000 XP" }
+      ],
+      donateGotRodToast: "✅ Получено: Кристальный Титан (VIP)",
+      donatePackToast: (desc) => `✅ ${desc}`
+    },
+    en: {
+      hudLocation: "🌊 Location",
+      hudRod: "🎣 Rod",
+      hudLvlShort: "Lv.",
+      hudLvlInf: "Lv.∞",
+      hudLvlFull: "⭐ Level",
+      hudLvlInfFull: "⭐ Level ∞ (OWNER)",
+      castBtn: "Cast",
+      castingBtn: "Casting...",
+      waitingBtn: "Waiting for bite...",
+      readyTitle: "Ready to cast",
+      readySub: "Tap «Cast» below; while reeling hold to move right, release to move left",
+      menuShop: "•Shop",
+      menuDonate: "💎 Donate",
+      menuIndex: "•Index",
+      menuMaps: "•Maps",
+      closeBtn: "Close",
+      sellBtn: "Sell",
+      equippedBtn: "Equipped",
+      equipRodBtn: "Equip Rod",
+      equipBaitBtn: "Equip Bait",
+      buyBtn: "Buy",
+      invEmpty: "Inventory is empty",
+      soldToast: (amt) => `Sold for +${amt} 🪙`,
+      noCoinsToast: "Not enough coins for XP",
+      levelUpToast: (lvl, xp) => `New level: ${lvl}! (+${xp} XP)`,
+      xpGainToast: (xp) => `+${xp} XP`,
+      equippedToast: (name) => `Equipped: ${name}`,
+      baitToast: (name) => `Bait: ${name}`,
+      boughtToast: (name) => `Bought: ${name}`,
+      boughtBaitToast: (name) => `Bought bait: ${name}`,
+      mapChangedToast: (name) => `Map switched to: ${name}`,
+      waitCastToast: "Wait for the current cast to finish",
+      allFishLabel: "All",
+      caughtTag: "✅ Caught",
+      basePriceLabel: "Base",
+      allFishPool: "Fish: All (Common–Secret)",
+      mapCardPrefix: "Map",
+      mapCardSub: (zone, mult) => `${zone} · Multiplier x${mult} · Fish: All (Common–Secret)`,
+      shopTitle: "🛒 Shop",
+      indexTitle: "📖 Fish Index",
+      donateTitle: "💎 Donate",
+      mapsTitle: "🗺️ Maps",
+      mapsCount: (n) => `${n} locations`,
+      baitsSection: "🪱 Baits",
+      zoneLabel: "Zone",
+      luckLabel: "Luck",
+      oscLabel: "Swing",
+      priceLabel: "Price",
+      abilityLabel: "⚡ Ability",
+      powerLabel: "Power",
+      chargeTitle: "Cast meter charging...",
+      chargeSub: "Release in red zone for Perfect (+50 XP)",
+      perfectToast: "Perfect! +50 XP",
+      perfectBonus: " · Perfect! +50 XP",
+      perfectLvlBonus: (lvl) => ` · Perfect! +50 XP · 🎉 Level ${lvl}`,
+      windupTitlePerfect: "Perfect!",
+      windupTitleZone: (lbl) => `Windup (${lbl})`,
+      windupSub: "Casting forward",
+      castWaterPerfect: "Perfect! Cast into water",
+      castWaterNormal: "Cast forward into water...",
+      castWaterSub: (locName) => `Location: ${locName}`,
+      biteTitle: "Bite! Reel in the yellow zone!",
+      biteSub: "Hold — right · Release — left (avoid red)",
+      caught777Title: (xp) => `🎉 SURPRISE! Caught #777 ADMIN FISH! (+${xp} XP)`,
+      caughtNormalTitle: (name, xp) => `Caught: ${name}! (+${xp} XP)`,
+      caught777Toast: "👑 Caught #777 Admin Fish!",
+      escapedTitle: (xp) => `Fish escaped (+${xp} XP for try)`,
+      escapedSub: "Missed meter — streak to Admin Fish reset (0/1)",
+      rarityNames: ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic", "Secret", "ADMIN BOSS"],
+      habitats: {
+        "Прісна вода": "Freshwater",
+        "Море": "Sea",
+        "Тропіки": "Tropics",
+        "Океан": "Ocean",
+        "Полярні води": "Polar Waters",
+        "Глибоководдя": "Deep Sea",
+        "Глобальні води": "Global Waters",
+        "Безодня Власника": "Owner Abyss"
+      },
+      rodColorToast: (name) => `Rod color: ${name}`,
+      luck50Toast: "🍀 Luck x50 active for 5 seconds!",
+      copiedCardToast: "📋 Card number copied",
+      ownerPinTitle: "👑 Owner Login",
+      ownerPinDesc: "Enter the secret owner PIN code:",
+      ownerPinPlaceholder: "PIN code...",
+      ownerPinEnter: "Enter",
+      ownerPinCancel: "Cancel",
+      wrongPinToast: "❌ Invalid owner PIN",
+      ownerModeToast: "👑 Owner mode activated!",
+      payBadge: "REAL PAYMENT",
+      payChargeLabel: (amt) => `Buyer card charge: ${amt} UAH`,
+      payRecipientLabel: "Recipient card (incoming funds):",
+      payCopyBtn: "📋 Copy",
+      payHelper: "Click the button below to open the card payment page. Funds will be charged from the buyer's card and sent to your card, then click <b>«✅ Я оплатив»</b>.",
+      payCardBtn: (amt) => `💳 Pay by card ${amt} UAH`,
+      payMonoBtn: (amt) => `🏦 Pay via mono ${amt} UAH`,
+      payNotConfigured: (lbl) => `${lbl} (not configured)`,
+      payConfirmBtn: "✅ Я оплатив",
+      payCancelBtn: "Cancel",
+      payMissingCfg: "Owner has not set a card or payment link yet (Donate → 🔑 → 💳 My card).",
+      payUseLinkMsg: "Follow the link, enter your card details, and complete the payment.",
+      payUseCardMsg: "Send the amount shown to the recipient card above and click «✅ Я оплатив».",
+      payFirstSetCard: "Set a card or payment link first",
+      payCheckingMsg: "Checking card charge on server...",
+      payNotConfirmedMsg: "Payment not confirmed yet. Complete card payment and try again.",
+      payNetErrMsg: "Connection error while verifying payment.",
+      payoutTitle: "💳 My Payout Card",
+      payoutDesc: "Enter your card number and payment link (mono / LiqPay / WayForPay / Stripe) where player payments arrive:",
+      payoutCardLbl: "Your card number (16 digits):",
+      payoutCardUrlLbl: "Card payment link (LiqPay / Stripe / WayForPay):",
+      payoutMonoUrlLbl: "mono link / card transfer link:",
+      payoutSaveBtn: "💾 Save",
+      payoutSavedToast: "✅ Card details saved!",
+      donateRodName: "💎 Crystal Titan (VIP)",
+      packs: [
+        { title: "Starter Coin Bag", desc: "+25,000 coins" },
+        { title: "Tycoon Chest", desc: "+250,000 coins + 500 XP" },
+        { title: "Max Wealth", desc: "Up to 2,000,000 coins + 2,000 XP" }
+      ],
+      donateGotRodToast: "✅ Received: Crystal Titan (VIP)",
+      donatePackToast: (desc) => `✅ ${desc}`
+    }
+  };
+
+  function getLang() {
+    return (state && I18N[state.lang]) ? state.lang : "uk";
+  }
+
+  function tr(key) {
+    const dict = I18N[getLang()] || I18N.uk;
+    return dict[key] !== undefined ? dict[key] : I18N.uk[key];
+  }
+
+  function trHabitat(h) {
+    const map = tr("habitats");
+    return (map && map[h]) ? map[h] : h;
+  }
+
+  function trRarity(idx) {
+    const arr = tr("rarityNames");
+    return (Array.isArray(arr) && arr[idx]) ? arr[idx] : (RARITIES[idx] ? RARITIES[idx].name : "");
+  }
+
+  function applyLanguageToStaticUi() {
+    const lang = getLang();
+    const langBtn = document.getElementById("lang-toggle-btn");
+    if (langBtn) {
+      langBtn.textContent = lang === "uk" ? "УКР" : (lang === "ru" ? "РУС" : "ENG");
+    }
+    const menuBtns = document.querySelectorAll(".menu-item-btn");
+    menuBtns.forEach(b => {
+      const t = b.getAttribute("data-open");
+      if (t === "shop") b.textContent = tr("menuShop");
+      else if (t === "donate") b.textContent = tr("menuDonate");
+      else if (t === "index") b.textContent = tr("menuIndex");
+      else if (t === "maps") b.textContent = tr("menuMaps");
+    });
+    if (phase === "idle" && !chargingCast && castBtn) {
+      castBtn.textContent = tr("castBtn");
+    }
+    if (phase === "idle" && !chargingCast && spotlightTitle && spotlightSub) {
+      if (spotlightTitle.textContent === "Готовий до закидання" || spotlightTitle.textContent === "Готов к забросу" || spotlightTitle.textContent === "Ready to cast") {
+        spotlightTitle.textContent = tr("readyTitle");
+        spotlightSub.textContent = tr("readySub");
+      }
+    }
+    if (castZoneLabel && chargingCast) {
+      castZoneLabel.textContent = getCastZoneInfo(castMeterVal).label;
+    }
+    const pBadge = document.getElementById("pay-modal-badge");
+    if (pBadge) pBadge.textContent = tr("payBadge");
+    const pRecLbl = document.querySelector("#pay-recipient-box > div:first-child");
+    if (pRecLbl) pRecLbl.textContent = tr("payRecipientLabel");
+    if (payCopyCardBtn) payCopyCardBtn.textContent = tr("payCopyBtn");
+    const pHelper = document.querySelector("#pay-modal-backdrop .pay-modal-box > div:nth-child(4)");
+    if (pHelper) pHelper.innerHTML = tr("payHelper");
+    if (payConfirmBtn) payConfirmBtn.textContent = tr("payConfirmBtn");
+    if (payModalClose) payModalClose.textContent = tr("payCancelBtn");
+
+    const oTitle = document.querySelector("#owner-modal-backdrop .pay-modal-box > div:first-child");
+    if (oTitle) oTitle.textContent = tr("ownerPinTitle");
+    const oDesc = document.querySelector("#owner-modal-backdrop .pay-modal-box > div:nth-child(2)");
+    if (oDesc) oDesc.textContent = tr("ownerPinDesc");
+    if (ownerPinInput) ownerPinInput.placeholder = tr("ownerPinPlaceholder");
+    if (ownerPinSubmit) ownerPinSubmit.textContent = tr("ownerPinEnter");
+    if (ownerPinCancel) ownerPinCancel.textContent = tr("ownerPinCancel");
+
+    const poTitle = document.querySelector("#payout-modal-backdrop .pay-modal-box > div:first-child");
+    if (poTitle) poTitle.textContent = tr("payoutTitle");
+    const poDesc = document.querySelector("#payout-modal-backdrop .pay-modal-box > div:nth-child(2)");
+    if (poDesc) poDesc.textContent = tr("payoutDesc");
+    const poLabels = document.querySelectorAll("#payout-modal-backdrop label");
+    if (poLabels[0]) poLabels[0].textContent = tr("payoutCardLbl");
+    if (poLabels[1]) poLabels[1].textContent = tr("payoutCardUrlLbl");
+    if (poLabels[2]) poLabels[2].textContent = tr("payoutMonoUrlLbl");
+    if (payoutSaveBtn) payoutSaveBtn.textContent = tr("payoutSaveBtn");
+    if (payoutCancelBtn) payoutCancelBtn.textContent = tr("closeBtn");
+  }
+
+  const STORAGE_KEY = "WORLD_FISHING_SAVE_V4";
+  const MIN_COINS = 1;
+  const MAX_COINS = 1000000000;
+
+  function xpNeededForLevel(lvl) {
+    return Math.round(100 * Math.pow(1.25, Math.max(0, lvl - 1)));
+  }
+
+  const LOCATIONS = [
+    { id: 1, name: "Тиха Річка", zone: "Прісна вода", minRarity: 0, maxRarity: 5, mult: 1.0, luckPct: 5.0 },
+    { id: 2, name: "Лісове Озеро", zone: "Прісна вода", minRarity: 0, maxRarity: 5, mult: 1.2, luckPct: 5.0 },
+    { id: 3, name: "Гірський Потік", zone: "Прісна вода", minRarity: 0, maxRarity: 5, mult: 1.4, luckPct: 5.0 },
+    { id: 4, name: "Смарагдовий Ставок", zone: "Прісна вода", minRarity: 0, maxRarity: 5, mult: 1.6, luckPct: 5.0 },
+    { id: 5, name: "Прибережний Пірс", zone: "Море", minRarity: 0, maxRarity: 5, mult: 1.9, luckPct: 5.0 },
+    { id: 6, name: "Сонячна Затока", zone: "Море", minRarity: 0, maxRarity: 5, mult: 2.2, luckPct: 5.0 },
+    { id: 7, name: "Кораловий Риф", zone: "Тропіки", minRarity: 0, maxRarity: 5, mult: 2.6, luckPct: 5.0 },
+    { id: 8, name: "Бірюзова Лагуна", zone: "Тропіки", minRarity: 0, maxRarity: 5, mult: 3.0, luckPct: 5.0 },
+    { id: 9, name: "Штормовий Мис", zone: "Океан", minRarity: 0, maxRarity: 5, mult: 3.5, luckPct: 5.0 },
+    { id: 10, name: "Відкритий Океан", zone: "Океан", minRarity: 0, maxRarity: 5, mult: 4.2, luckPct: 5.0 },
+    { id: 11, name: "Крижані Фіорди", zone: "Полярні води", minRarity: 0, maxRarity: 5, mult: 5.0, luckPct: 5.0 },
+    { id: 12, name: "Арктичний Дрейф", zone: "Полярні води", minRarity: 0, maxRarity: 5, mult: 6.0, luckPct: 5.0 },
+    { id: 13, name: "Сутінковий Схил", zone: "Глибоководдя", minRarity: 0, maxRarity: 5, mult: 7.5, luckPct: 5.0 },
+    { id: 14, name: "Безодня Титанів", zone: "Глибоководдя", minRarity: 0, maxRarity: 5, mult: 9.0, luckPct: 5.0 },
+    { id: 15, name: "Світовий Океан", zone: "Глобальні води", minRarity: 0, maxRarity: 5, mult: 11.5, luckPct: 5.0 },
+    { id: 16, name: "Тронна Безодня Власника", zone: "Безодня Власника", minRarity: 0, maxRarity: 7, mult: 77.7, luckPct: 777.0, isAdminBg: true }
+  ];
+
+  const BAITS = [
+    { id: 1, name: "Хлібна кулька", price: 1, coinMult: 1.0, xpBonus: 0, speedBonus: 0, luckPct: 2.0, icon: "🍞" },
+    { id: 2, name: "Дощовий черв'як", price: 25, coinMult: 1.15, xpBonus: 4, speedBonus: 1.5, luckPct: 4.5, icon: "🪱" },
+    { id: 3, name: "Мотиль", price: 90, coinMult: 1.3, xpBonus: 9, speedBonus: 3.0, luckPct: 7.5, icon: "🐛" },
+    { id: 4, name: "Опариш", price: 320, coinMult: 1.5, xpBonus: 16, speedBonus: 4.5, luckPct: 11.0, icon: "🪲" },
+    { id: 5, name: "Блешня", price: 1200, coinMult: 1.8, xpBonus: 26, speedBonus: 6.0, luckPct: 15.0, icon: "🪝" },
+    { id: 6, name: "Воблер", price: 4800, coinMult: 2.2, xpBonus: 40, speedBonus: 8.0, luckPct: 20.0, icon: "🐠" },
+    { id: 7, name: "Силіконка", price: 18500, coinMult: 2.7, xpBonus: 60, speedBonus: 10.0, luckPct: 26.0, icon: "✨" },
+    { id: 8, name: "Золота наживка", price: 85000, coinMult: 3.5, xpBonus: 95, speedBonus: 13.0, luckPct: 35.0, icon: "👑" },
+    { id: 9, name: "Голова Левіафана (Мармурова)", price: 0, ownerOnly: true, adminFlatCoins: 10000000, maxXpBait: true, coinMult: 1.0, xpBonus: 10000000, speedBonus: 50.0, luckPct: 100000000000000000, icon: "💀" }
+  ];
+
+  const ROD_500K_PALETTES = [
+    { name: "Фіолетовий", c1: "#7e22ce", c2: "#c084fc", wing: "#a855f7", wingTrim: "#f3e8ff", accent: "#e879f9" },
+    { name: "Неоново-фіолетовий", c1: "#6d28d9", c2: "#e879f9", wing: "#c026d3", wingTrim: "#fae8ff", accent: "#f0abfc" },
+    { name: "Королівський сутінок", c1: "#581c87", c2: "#818cf8", wing: "#7c3aed", wingTrim: "#e0e7ff", accent: "#a5b4fc" },
+    { name: "Аметистове полум'я", c1: "#86198f", c2: "#fb7185", wing: "#db2777", wingTrim: "#ffe4e6", accent: "#f472b6" },
+    { name: "Зоряний фіолет", c1: "#4c1d95", c2: "#38bdf8", wing: "#6366f1", wingTrim: "#e0f2fe", accent: "#7dd3fc" }
+  ];
+
+  const RODS = [
+    { tier: 1, name: "Бамбукова Вудка", price: 1, power: 1.0, zoneWidth: 0.30, luckPct: 1.0, oscMult: 0.90, c1: "#a16207", c2: "#ca8a04", accent: "#fde047" },
+    { tier: 2, name: "Річкова Ясенева", price: 35, power: 1.2, zoneWidth: 0.28, luckPct: 2.5, oscMult: 0.90, c1: "#92400e", c2: "#d97706", accent: "#fbbf24" },
+    { tier: 3, name: "Скловолоконна", price: 140, power: 1.45, zoneWidth: 0.26, luckPct: 4.0, oscMult: 0.90, c1: "#0284c7", c2: "#38bdf8", accent: "#bae6fd" },
+    { tier: 4, name: "Срібний Спінінг", price: 520, power: 1.75, zoneWidth: 0.245, luckPct: 6.0, oscMult: 0.90, c1: "#64748b", c2: "#e2e8f0", accent: "#f8fafc" },
+    { tier: 5, name: "Смарагдовий Кидок", price: 1800, power: 2.1, zoneWidth: 0.23, luckPct: 8.5, oscMult: 0.90, c1: "#047857", c2: "#34d399", accent: "#a7f3d0" },
+    { tier: 6, name: "Карбоновий Профі", price: 6500, power: 2.55, zoneWidth: 0.215, luckPct: 11.5, oscMult: 0.90, c1: "#1e293b", c2: "#6366f1", accent: "#c7d2fe" },
+    { tier: 7, name: "Золотий Тризуб", price: 22000, power: 3.1, zoneWidth: 0.20, luckPct: 15.0, oscMult: 0.90, c1: "#b45309", c2: "#facc15", accent: "#fef08a" },
+    { tier: 8, name: "Кристальна Хвиля", price: 68000, power: 3.75, zoneWidth: 0.188, luckPct: 19.0, oscMult: 0.90, c1: "#0891b2", c2: "#67e8f9", accent: "#cffafe" },
+    { tier: 9, name: "Аметистова Безодня", price: 145000, power: 4.5, zoneWidth: 0.175, luckPct: 23.5, oscMult: 0.90, c1: "#6b21a8", c2: "#e879f9", accent: "#f5d0fe" },
+    { tier: 10, name: "Корона Океану", price: 249999, power: 5.5, zoneWidth: 0.165, luckPct: 28.0, oscMult: 0.75, c1: "#be123c", c2: "#fbbf24", accent: "#fde68a" },
+    { tier: 11, name: "Крила Безодні", price: 500000, power: 7.0, zoneWidth: 0.185, luckPct: 36.0, oscMult: 0.70, c1: "#7e22ce", c2: "#c084fc", accent: "#e879f9", ability: "Зміна кольору + Удача x50 (5с / КД 25с)" },
+    { tier: 12, name: "Кристальний Титан (VIP)", price: 0, donatePriceUah: 49, power: 9.5, zoneWidth: 0.24, luckPct: 85.0, oscMult: 0.55, c1: "#db2777", c2: "#38bdf8", accent: "#fde047", ability: "Донат-вудка · Удача +85% · Сила x9.50" },
+    { tier: 13, name: "Левіафан ULTRAKILL (OWNER)", price: 0, ownerOnly: true, adminFlatCoins: 10000000, maxXpRod: true, power: 50.0, zoneWidth: 0.90, luckPct: 100000000000000000, oscMult: 0.0, c1: "#e2e8f0", c2: "#991b1b", accent: "#ef4444", ability: "Удача 100000000000000000% · Зона 90% · 10 млн за рибу · Макс XP" }
+  ];
+
+  const RARITIES = [
+    { name: "Звичайна", cls: "r-common", baseValue: 6, chancePct: 40, difficultyMult: 1.0 },
+    { name: "Незвичайна", cls: "r-uncommon", baseValue: 16, chancePct: 35, difficultyMult: 1.15 },
+    { name: "Рідкісна", cls: "r-rare", baseValue: 42, chancePct: 30, difficultyMult: 1.35 },
+    { name: "Епічна", cls: "r-epic", baseValue: 110, chancePct: 25, difficultyMult: 1.6 },
+    { name: "Легендарна", cls: "r-legendary", baseValue: 290, chancePct: 10, difficultyMult: 2.0 },
+    { name: "Міфічна", cls: "r-mythic", baseValue: 750, chancePct: 5, difficultyMult: 2.5 },
+    { name: "Секрет", cls: "r-secret", baseValue: 2200, chancePct: 1, difficultyMult: 3.4 },
+    { name: "ADMIN BOSS", cls: "r-secret", baseValue: 999999999, chancePct: 0.00000000000000000000000000000000000000000000000000000000000000000000000001, difficultyMult: 12.5 }
+  ];
+
+  const HABITATS = ["Прісна вода", "Море", "Тропіки", "Океан", "Полярні води", "Глибоководдя"];
+
+  const CORE_FISH = [
+    "Карась", "Окунь", "Щука", "Лящ", "Плотва", "Судак", "Сом", "Короп", "Форель", "Хариус",
+    "Сазан", "В'юн", "Краснопірка", "Чехоня", "Жерех", "Голавль", "Язь", "Сиг", "Осетр", "Стерлядь",
+    "Лосось", "Горбуша", "Кета", "Нерка", "Чавича", "Тунець", "Скумбрія", "Оселедець", "Сардина", "Анчоус",
+    "Камбала", "Тріска", "Пікша", "Хек", "Минтай", "Палтус", "Морський окунь", "Дорадо", "Сибас", "Кефаль",
+    "Барабуля", "Ставрида", "Марлін", "Меч-риба", "Вітрильник", "Барракуда", "Мурена", "Вугор", "Скат", "Хвостокол",
+    "Манта", "Акула-молот", "Біла акула", "Тигрова акула", "Китова акула", "Леопардова акула", "Синя акула", "Катран", "Нарвал", "Білуха",
+    "Косатка", "Кашалот", "Горбатий кит", "Синій кит", "Дельфін-афаліна", "Морський лев", "Морж", "Тюлень", "Восьминіг", "Кальмар",
+    "Каракатиця", "Наутилус", "Омар", "Лангуст", "Королівський краб", "Синій краб", "Креветка", "Морський коник", "Риба-клоун", "Риба-хірург",
+    "Риба-метелик", "Риба-ангел", "Риба-їжак", "Риба-місяць", "Вудильник", "Риба-крапля", "Дракончик", "Спіноріг", "Групер", "Снаппер"
+  ];
+
+  const ADJECTIVES = [
+    "Річковий", "Озерний", "Гірський", "Морський", "Океанічний", "Рифовий",
+    "Лагунний", "Північний", "Південний", "Глибоководний", "Срібний", "Золотий",
+    "Смарагдовий", "Сапфіровий", "Кораловий", "Перламутровий", "Крижаний", "Сутінковий"
+  ];
+
+  const FISH_SPECIES_STYLES = [
+    "classic", "plump", "pike", "angelfish", "predator",
+    "shark", "ray", "whale", "dolphin", "octopus",
+    "squid", "crab", "lobster", "seahorse", "eel",
+    "angler", "leviathan"
+  ];
+
+  const NATURAL_PALETTES = [
+    { top: "#5a6b3c", mid: "#c9963b", belly: "#efe2be", fin: "#d96b38", stripe: "#2c381c" },
+    { top: "#3f6259", mid: "#8ab8a8", belly: "#e6f4ef", fin: "#e07a5f", stripe: "#1f3530" },
+    { top: "#4a5d6e", mid: "#9cb3c9", belly: "#eef5fb", fin: "#f28482", stripe: "#243240" },
+    { top: "#6b532c", mid: "#d4a348", belly: "#f7ebd2", fin: "#c85a32", stripe: "#3b2c14" },
+    { top: "#3b5266", mid: "#6c91ad", belly: "#e3eef7", fin: "#e89954", stripe: "#1c2a36" },
+    { top: "#5c4738", mid: "#b5835a", belly: "#f2e5d7", fin: "#d66853", stripe: "#2e2219" },
+    { top: "#355e54", mid: "#68a691", belly: "#e2f2ec", fin: "#e68a4f", stripe: "#19302a" },
+    { top: "#53486b", mid: "#9a89bd", belly: "#efeaf7", fin: "#e07a6e", stripe: "#292238" }
+  ];
+
+  function detectSpeciesType(fish) {
+    const n = (fish.name || "").toLowerCase();
+    if (fish.id === 451) return "leviathan";
+    if (fish.id === 452) return "shark";
+    if (fish.id === 453) return "leviathan";
+    if (n.includes("акула") || n.includes("мегаладон") || n.includes("катран")) return "shark";
+    if (n.includes("скат") || n.includes("манта") || n.includes("хвостокол")) return "ray";
+    if (n.includes("кит") || n.includes("косатка") || n.includes("нарвал") || n.includes("білуха") || n.includes("кашалот")) return "whale";
+    if (n.includes("дельфін")) return "dolphin";
+    if (n.includes("восьминіг")) return "octopus";
+    if (n.includes("кальмар") || n.includes("каракатиця") || n.includes("наутилус")) return "squid";
+    if (n.includes("краб")) return "crab";
+    if (n.includes("омар") || n.includes("лангуст") || n.includes("креветка")) return "lobster";
+    if (n.includes("коник")) return "seahorse";
+    if (n.includes("вугор") || n.includes("мурена") || n.includes("в'юн") || n.includes("дракончик")) return "eel";
+    if (n.includes("вудильник") || n.includes("крапля") || n.includes("їжак") || n.includes("місяць")) return "angler";
+    if (n.includes("левіафан") || n.includes("блуп")) return "leviathan";
+    return FISH_SPECIES_STYLES[fish.id % 5];
+  }
+
+  function getFishPalette(fish) {
+    const n = (fish.name || "").toLowerCase();
+    if (n.includes("окунь")) {
+      return { top: "#556838", mid: "#cf9b3c", belly: "#f2e4be", fin: "#d96634", stripe: "#293319" };
+    }
+    return NATURAL_PALETTES[(fish.id * 5 + fish.rarity * 3) % NATURAL_PALETTES.length];
+  }
+
+  function renderAdminLeviathanArtwork(variant, size = 68) {
+    const palettes = {
+      purple: { bg: "#090412", body1: "#3b0764", body2: "#7e22ce", vein: "#f3e8ff", bone: "#cbd5e1", boneDark: "#64748b", maw: "#581c87", glow: "#c084fc" },
+      green:  { bg: "#041209", body1: "#064e3b", body2: "#16a34a", vein: "#dcfce7", bone: "#d1fae5", boneDark: "#4d7c6f", maw: "#14532d", glow: "#4ade80" },
+      blue:   { bg: "#040d1a", body1: "#1e3a8a", body2: "#0284c7", vein: "#e0f2fe", bone: "#cbd5e1", boneDark: "#475569", maw: "#1d4ed8", glow: "#38bdf8" },
+      white:  { bg: "#111318", body1: "#cbd5e1", body2: "#f8fafc", vein: "#ffffff", bone: "#e2e8f0", boneDark: "#94a3b8", maw: "#94a3b8", glow: "#ffffff" },
+      black:  { bg: "#020204", body1: "#09090b", body2: "#27272a", vein: "#a1a1aa", bone: "#52525b", boneDark: "#18181b", maw: "#09090b", glow: "#71717a" }
+    };
+    const p = palettes[variant] || palettes.purple;
+    const h = Math.round(size * 0.74);
+    const gid = `levBoss_${variant}_${size}`;
+    return `<div style="width:${size}px;height:${h}px;border-radius:10px;overflow:hidden;border:1.5px solid ${p.glow};box-shadow:0 0 12px ${p.glow};background:${p.bg};flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+      <svg viewBox="0 0 140 100" width="${size}" height="${h}" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${p.body2}" />
+            <stop offset="55%" stop-color="${p.body1}" />
+            <stop offset="100%" stop-color="${p.bg}" />
+          </linearGradient>
+        </defs>
+        <!-- Serpentine S-coils -->
+        <path d="M 12 82 C 6 42, 26 14, 42 28 C 54 38, 42 78, 56 84 C 70 88, 66 44, 84 42 L 116 40" fill="none" stroke="url(#${gid})" stroke-width="16" stroke-linecap="round" />
+        <path d="M 12 82 C 6 42, 26 14, 42 28 C 54 38, 42 78, 56 84 C 70 88, 66 44, 84 42 L 116 40" fill="none" stroke="${p.vein}" stroke-width="1.8" stroke-dasharray="6 4 2 4" opacity="0.85" />
+        <!-- Ribbed tail segments -->
+        <path d="M 8 76 L 18 74 M 7 66 L 19 65 M 10 55 L 22 56 M 15 44 L 27 47 M 22 33 L 33 38 M 32 23 L 40 31" stroke="${p.bone}" stroke-width="2.4" stroke-linecap="round" />
+        <!-- Vertical column of carved stone faces -->
+        <g>
+          <rect x="44" y="42" width="16" height="44" rx="7" fill="${p.boneDark}" stroke="${p.glow}" stroke-width="1.2" />
+          <ellipse cx="52" cy="51" rx="6" ry="5.5" fill="${p.bone}" />
+          <circle cx="50" cy="50" r="1.1" fill="#09090b" /><circle cx="54" cy="50" r="1.1" fill="#09090b" />
+          <line x1="50" y1="53.5" x2="54" y2="53.5" stroke="#09090b" stroke-width="1" />
+          <ellipse cx="52" cy="64" rx="6.5" ry="6" fill="${p.bone}" />
+          <circle cx="50" cy="63" r="1.2" fill="#09090b" /><circle cx="54" cy="63" r="1.2" fill="#09090b" />
+          <line x1="50" y1="67" x2="54" y2="67" stroke="#09090b" stroke-width="1" />
+          <ellipse cx="52" cy="78" rx="7" ry="6.5" fill="${p.bone}" />
+          <circle cx="49.5" cy="77" r="1.3" fill="#09090b" /><circle cx="54.5" cy="77" r="1.3" fill="#09090b" />
+          <line x1="50" y1="81" x2="54" y2="81" stroke="#09090b" stroke-width="1.1" />
+        </g>
+        <!-- Horizontal neck faces -->
+        <g>
+          <ellipse cx="76" cy="44" rx="5" ry="6" fill="${p.bone}" stroke="${p.boneDark}" stroke-width="0.9" />
+          <circle cx="75" cy="43" r="1" fill="#09090b" /><circle cx="78" cy="43" r="1" fill="#09090b" />
+          <ellipse cx="87" cy="43" rx="5" ry="6" fill="${p.bone}" stroke="${p.boneDark}" stroke-width="0.9" />
+          <circle cx="86" cy="42" r="1" fill="#09090b" /><circle cx="89" cy="42" r="1" fill="#09090b" />
+          <ellipse cx="98" cy="42" rx="5" ry="6" fill="${p.bone}" stroke="${p.boneDark}" stroke-width="0.9" />
+          <circle cx="97" cy="41" r="1" fill="#09090b" /><circle cx="100" cy="41" r="1" fill="#09090b" />
+        </g>
+        <!-- Open horned jaws & fangs -->
+        <path d="M 102 35 L 132 24 L 136 33 L 116 42 L 134 54 L 122 65 L 98 52 Z" fill="${p.maw}" stroke="${p.vein}" stroke-width="1.4" stroke-linejoin="round" />
+        <path d="M 116 26 C 128 22, 136 28, 134 38" fill="none" stroke="${p.bone}" stroke-width="2.6" stroke-linecap="round" />
+        <polygon points="114,55 117,48 120,57" fill="${p.bone}" />
+        <polygon points="121,59 124,51 127,61" fill="${p.bone}" />
+        <polygon points="118,32 121,38 124,31" fill="${p.bone}" />
+        <circle cx="109" cy="36" r="2.2" fill="${p.vein}" />
+      </svg>
+    </div>`;
+  }
+
+  function renderFishSvg(fish, size = 68) {
+    if (fish && fish.id === 777) {
+      const h = Math.round(size * 0.85);
+      const gid = `admin777Grad_${size}`;
+      return `<div style="width:${size}px;height:${h}px;border-radius:10px;overflow:hidden;border:1.5px solid #fde047;box-shadow:0 0 14px rgba(250,204,21,0.75);background:radial-gradient(circle at top,#3b0764 0%,#091524 100%);flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+        <svg viewBox="0 0 72 62" width="${size}" height="${h}" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="38%" stop-color="#a855f7" />
+              <stop offset="72%" stop-color="#ec4899" />
+              <stop offset="100%" stop-color="#fde047" />
+            </linearGradient>
+          </defs>
+          <!-- Crown -->
+          <polygon points="27,13 30,5 36,10 42,5 45,13" fill="#fde047" stroke="#fef9c3" stroke-width="1" stroke-linejoin="round" />
+          <circle cx="36" cy="11" r="1.1" fill="#ec4899" />
+          <!-- Tail & Fins -->
+          <polygon points="20,34 7,21 12,34 7,47" fill="url(#${gid})" stroke="#fef08a" stroke-width="1.2" />
+          <polygon points="33,21 42,13 48,22" fill="#7dd3fc" stroke="#ffffff" stroke-width="1" />
+          <!-- Body -->
+          <path d="M 19 34 C 28 18, 52 18, 64 34 C 52 50, 28 50, 19 34 Z" fill="url(#${gid})" stroke="#fde047" stroke-width="1.6" />
+          <path d="M 33 25 C 37 30, 37 38, 33 43 M 41 24 C 45 30, 45 38, 41 44 M 49 26 C 52 31, 52 37, 49 42" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.3" stroke-linecap="round" />
+          <circle cx="54" cy="31" r="3.8" fill="#ffffff" stroke="#111827" stroke-width="1" />
+          <circle cx="53.5" cy="31" r="1.8" fill="#111827" />
+          <circle cx="52.8" cy="30.2" r="0.8" fill="#ffffff" />
+        </svg>
+      </div>`;
+    }
+    if (fish && fish.adminVariant) {
+      return renderAdminLeviathanArtwork(fish.adminVariant, size);
+    }
+    const pal = getFishPalette(fish);
+    const species = detectSpeciesType(fish);
+    const patternVariant = (fish.id * 3 + fish.rarity) % 6;
+    const gradBody = `fb_${fish.id}_${size}`;
+    const gradFin = `ff_${fish.id}_${size}`;
+
+    let parts = "";
+    let eyeX = 53;
+    let eyeY = 28;
+
+    const finRays = (d) => `<path d="${d}" fill="url(#${gradFin})" stroke="#2a1d14" stroke-width="1.25" stroke-linejoin="round" />`;
+
+    if (species === "shark") {
+      parts += finRays("M 17 32 L 3 16 L 10 32 L 4 46 Z");
+      parts += finRays("M 34 19 L 42 5 L 50 20 Z");
+      parts += finRays("M 35 44 L 45 53 L 48 43 Z");
+      parts += `<path d="M 15 32 C 25 17, 51 17, 66 32 C 52 46, 26 45, 15 32 Z" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      parts += `<path d="M 23 35 Q 43 44 63 33 Q 44 45 23 35 Z" fill="${pal.belly}" opacity="0.92" />`;
+      parts += `<path d="M 49 27 L 49 34 M 52 27 L 52 34 M 55 28 L 55 34" stroke="#1f2933" stroke-width="1.35" stroke-linecap="round" />`;
+      eyeX = 57; eyeY = 28;
+    } else if (species === "ray") {
+      parts += finRays("M 18 32 L 4 26 L 8 32 L 4 38 Z");
+      parts += `<path d="M 17 32 C 26 10, 53 12, 65 32 C 53 52, 26 54, 17 32 Z" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      parts += `<path d="M 27 25 Q 43 18 57 27" fill="none" stroke="${pal.belly}" stroke-width="2" opacity="0.8" />`;
+      eyeX = 53; eyeY = 26;
+    } else if (species === "whale" || species === "dolphin") {
+      const isWhale = species === "whale";
+      parts += finRays("M 16 32 L 4 17 L 11 31 L 4 45 Z");
+      parts += finRays("M 35 18 L 41 8 L 47 19 Z");
+      parts += isWhale
+        ? `<path d="M 15 32 C 22 12, 53 12, 65 31 C 63 46, 26 48, 15 32 Z" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`
+        : `<path d="M 15 32 C 25 15, 49 15, 66 32 C 50 44, 26 44, 15 32 Z" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      parts += `<path d="M 24 35 Q 43 44 62 33 Q 44 45 24 35 Z" fill="${pal.belly}" opacity="0.9" />`;
+      if (fish.name.toLowerCase().includes("нарвал")) {
+        parts += `<polygon points="63,29 72,21 64,32" fill="#f5e6b3" stroke="#1f2933" stroke-width="1.1" />`;
+      }
+      eyeX = 55; eyeY = 28;
+    } else if (species === "octopus" || species === "squid") {
+      const isOcto = species === "octopus";
+      const tentXs = [16, 24, 32, 40, 48, 55];
+      tentXs.forEach((tx, idx) => {
+        const wave = idx % 2 === 0 ? 52 : 55;
+        parts += `<path d="M ${tx + 1} 38 Q ${tx - 3} 47 ${tx + (idx % 2 === 0 ? -2 : 3)} ${wave}" fill="none" stroke="${pal.stripe}" stroke-width="4.5" stroke-linecap="round" opacity="0.55" />`;
+        parts += `<path d="M ${tx + 1} 38 Q ${tx - 3} 47 ${tx + (idx % 2 === 0 ? -2 : 3)} ${wave}" fill="none" stroke="url(#${gradBody})" stroke-width="2.6" stroke-linecap="round" />`;
+      });
+      parts += isOcto
+        ? `<circle cx="36" cy="27" r="15" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`
+        : `<path d="M 22 36 C 22 12, 50 12, 50 36 Z" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      eyeX = 43; eyeY = 28;
+    } else if (species === "crab" || species === "lobster") {
+      parts += `<path d="M 24 23 L 14 13 L 21 11 L 26 19" fill="none" stroke="url(#${gradFin})" stroke-width="3.4" stroke-linecap="round" />`;
+      parts += `<path d="M 48 23 L 58 13 L 51 11 L 46 19" fill="none" stroke="url(#${gradFin})" stroke-width="3.4" stroke-linecap="round" />`;
+      [22, 28, 44, 50].forEach((lx, i) => {
+        parts += `<line x1="${lx}" y1="38" x2="${lx + (i < 2 ? -6 : 6)}" y2="50" stroke="${pal.stripe}" stroke-width="2.4" stroke-linecap="round" />`;
+      });
+      parts += `<ellipse cx="36" cy="31" rx="18" ry="12" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      eyeX = 43; eyeY = 27;
+    } else if (species === "seahorse") {
+      parts += `<path d="M 38 14 C 48 14, 51 24, 42 30 C 34 35, 45 43, 35 52 C 30 56, 24 52, 28 47 C 32 43, 25 36, 31 28 C 34 22, 31 14, 38 14 Z" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      parts += finRays("M 47 21 L 55 23 L 47 26 Z");
+      eyeX = 42; eyeY = 19;
+    } else if (species === "eel") {
+      parts += `<path d="M 10 35 C 20 20, 32 46, 44 30 C 52 20, 61 24, 65 32 C 58 41, 49 39, 41 34 C 29 27, 19 50, 9 39 Z" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      eyeX = 57; eyeY = 28;
+    } else if (species === "angler" || species === "leviathan") {
+      parts += finRays("M 17 32 L 4 17 L 11 32 L 4 47 Z");
+      parts += `<circle cx="38" cy="32" r="18" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      parts += `<path d="M 46 15 Q 56 6 62 14" fill="none" stroke="${pal.fin}" stroke-width="2" />`;
+      parts += `<circle cx="62" cy="14" r="3.8" fill="#fef08a" stroke="#1f2933" stroke-width="1" />`;
+      parts += `<path d="M 44 37 L 47 33 L 50 37 L 53 33 L 56 37" fill="none" stroke="#fffbeb" stroke-width="1.5" />`;
+      eyeX = 48; eyeY = 27;
+    } else {
+      let bodyPath = "M 18 32 C 26 15, 49 14, 63 32 C 49 49, 26 48, 18 32 Z";
+      let tailPath = "M 19 32 L 6 19 L 11 32 L 6 45 Z";
+      let finTop = "M 32 17 L 42 7 L 48 18 Z";
+      let finBot = "M 34 45 L 43 54 L 47 45 Z";
+      let pecFin = "M 45 34 L 38 42 L 48 40 Z";
+      eyeX = 54; eyeY = 28;
+
+      if (species === "plump") {
+        bodyPath = "M 21 32 C 22 12, 56 12, 61 32 C 56 52, 22 52, 21 32 Z";
+        tailPath = "M 21 32 L 8 22 L 12 32 L 8 42 Z";
+        finTop = "M 34 15 L 42 6 L 47 16 Z";
+        finBot = "M 35 47 L 42 55 L 47 47 Z";
+        eyeX = 52; eyeY = 28;
+      } else if (species === "pike") {
+        bodyPath = "M 13 32 C 24 20, 53 20, 67 32 C 53 44, 24 44, 13 32 Z";
+        tailPath = "M 14 32 L 3 21 L 8 32 L 3 43 Z";
+        finTop = "M 32 22 L 41 12 L 46 23 Z";
+        finBot = "M 33 41 L 41 50 L 45 41 Z";
+        eyeX = 58; eyeY = 29;
+      } else if (species === "angelfish") {
+        bodyPath = "M 20 32 C 28 10, 51 12, 61 32 C 51 52, 28 54, 20 32 Z";
+        tailPath = "M 20 32 L 8 18 L 12 32 L 8 46 Z";
+        finTop = "M 32 15 L 39 5 L 47 16 Z";
+        finBot = "M 33 48 L 40 58 L 47 47 Z";
+        eyeX = 53; eyeY = 29;
+      } else if (species === "predator") {
+        bodyPath = "M 16 32 C 26 14, 51 15, 65 32 C 51 48, 26 49, 16 32 Z";
+        tailPath = "M 17 32 L 4 17 L 11 32 L 4 47 Z";
+        finTop = "M 32 17 L 43 6 L 49 18 Z";
+        finBot = "M 34 45 L 44 54 L 48 45 Z";
+        eyeX = 55; eyeY = 28;
+      }
+
+      parts += finRays(tailPath);
+      parts += finRays(finTop);
+      parts += finRays(finBot);
+      parts += `<path d="${bodyPath}" fill="url(#${gradBody})" stroke="#1f2933" stroke-width="1.5" />`;
+      parts += `<path d="M 24 35 Q 42 44 59 34 Q 43 45 24 35 Z" fill="${pal.belly}" opacity="0.65" />`;
+      parts += `<path d="M 21 32 Q 39 30 55 32" fill="none" stroke="${pal.stripe}" stroke-width="1" stroke-dasharray="2 2" opacity="0.55" />`;
+      parts += `<path d="${pecFin}" fill="url(#${gradFin})" stroke="#2a1d14" stroke-width="1.1" opacity="0.92" />`;
+    }
+
+    let patternSvg = "";
+    if (patternVariant === 0) {
+      patternSvg = `<path d="M 28 21 L 27 42 M 35 19 L 34 44 M 42 19 L 41 44 M 49 21 L 48 42" stroke="${pal.stripe}" stroke-width="2.6" stroke-linecap="round" opacity="0.52" />`;
+    } else if (patternVariant === 1) {
+      patternSvg = `<circle cx="30" cy="26" r="2.2" fill="${pal.stripe}" opacity="0.45" /><circle cx="38" cy="33" r="2.5" fill="${pal.stripe}" opacity="0.45" /><circle cx="46" cy="26" r="2" fill="${pal.stripe}" opacity="0.45" />`;
+    } else if (patternVariant === 2) {
+      patternSvg = `<path d="M 25 24 Q 40 19 54 25" fill="none" stroke="${pal.stripe}" stroke-width="2" stroke-linecap="round" opacity="0.45" />`;
+    } else if (patternVariant === 3) {
+      patternSvg = `<path d="M 26 36 Q 38 30 49 36" fill="none" stroke="${pal.stripe}" stroke-width="2" stroke-linecap="round" opacity="0.42" />`;
+    } else if (patternVariant === 4) {
+      patternSvg = `<path d="M 28 24 L 27 41 M 36 22 L 35 43 M 44 23 L 43 42" stroke="${pal.stripe}" stroke-width="2.2" stroke-linecap="round" opacity="0.45" />`;
+    } else {
+      patternSvg = `<circle cx="36" cy="30" r="4.5" fill="none" stroke="${pal.belly}" stroke-width="1.5" opacity="0.65" />`;
+    }
+
+    const gillArc = `<path d="M 48 23 Q 44 31 48 39" fill="none" stroke="${pal.stripe}" stroke-width="1.4" opacity="0.65" />`;
+    const topHighlight = `<path d="M 26 21 Q 41 16 55 22" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.32" />`;
+
+    return `<svg class="fish-sprite" width="${size}" height="${Math.round(size * 0.85)}" viewBox="0 0 72 62" aria-hidden="true">
+      <defs>
+        <linearGradient id="${gradBody}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${pal.top}" />
+          <stop offset="56%" stop-color="${pal.mid}" />
+          <stop offset="100%" stop-color="${pal.belly}" />
+        </linearGradient>
+        <linearGradient id="${gradFin}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${pal.fin}" />
+          <stop offset="100%" stop-color="${pal.mid}" />
+        </linearGradient>
+      </defs>
+      <g>
+        ${parts}
+        ${patternSvg}
+        ${gillArc}
+        ${topHighlight}
+        <circle cx="${eyeX}" cy="${eyeY}" r="4.5" fill="#fffbeb" stroke="#1f2933" stroke-width="1.2" />
+        <circle class="fish-eye-pupil" cx="${eyeX + 0.7}" cy="${eyeY}" r="2.2" fill="#111827" />
+        <circle cx="${eyeX + 1.5}" cy="${eyeY - 1.2}" r="0.9" fill="#ffffff" />
+        <line class="fish-eye-lid" x1="${eyeX - 4}" y1="${eyeY}" x2="${eyeX + 4}" y2="${eyeY}" stroke="#111827" stroke-width="2.2" stroke-linecap="round" />
+      </g>
+    </svg>`;
+  }
+
+  const FISH_CATALOG = [];
+  for (let i = 0; i < 450; i++) {
+    const core = CORE_FISH[i % CORE_FISH.length];
+    let title = core;
+    if (i >= CORE_FISH.length) {
+      const adj = ADJECTIVES[Math.floor(i / CORE_FISH.length) % ADJECTIVES.length];
+      title = `${adj} ${core.toLowerCase()}`;
+    }
+    const rarity = Math.min(5, Math.floor((i / 450) * 6));
+    const habitat = HABITATS[i % HABITATS.length];
+    const value = Math.max(2, Math.round(RARITIES[rarity].baseValue * (0.85 + (i % 7) * 0.08)));
+    FISH_CATALOG.push({
+      id: i + 1,
+      name: title,
+      rarity,
+      habitat,
+      value
+    });
+  }
+
+  const SECRET_FISH = [
+    { id: 451, name: "Блуп", rarity: 6, habitat: "Глибоководдя", value: 2200 },
+    { id: 452, name: "Мегаладон", rarity: 6, habitat: "Океан", value: 2600 },
+    { id: 453, name: "Левіафан", rarity: 6, habitat: "Глибоководдя", value: 3200 }
+  ];
+  SECRET_FISH.forEach(sf => FISH_CATALOG.push(sf));
+
+  const ADMIN_BOSS_FISH = [
+    { id: 454, name: "Левіафан ULTRAKILL (Пурпуровий)", rarity: 7, habitat: "Безодня Власника", value: 999999999, ownerOnly: true, adminVariant: "purple" },
+    { id: 455, name: "Левіафан ULTRAKILL (Зелений)", rarity: 7, habitat: "Безодня Власника", value: 999999999, ownerOnly: true, adminVariant: "green" },
+    { id: 456, name: "Левіафан ULTRAKILL (Синій)", rarity: 7, habitat: "Безодня Власника", value: 999999999, ownerOnly: true, adminVariant: "blue" },
+    { id: 457, name: "Левіафан ULTRAKILL (Білий)", rarity: 7, habitat: "Безодня Власника", value: 999999999, ownerOnly: true, adminVariant: "white" },
+    { id: 458, name: "Левіафан ULTRAKILL (Чорний)", rarity: 7, habitat: "Безодня Власника", value: 999999999, ownerOnly: true, adminVariant: "black" }
+  ];
+  ADMIN_BOSS_FISH.forEach(af => FISH_CATALOG.push(af));
+  const ADMIN_FISH_777 = {
+    id: 777,
+    code: "#777",
+    name: "Адмінська риба (ADMIN FISH)",
+    rarity: 7,
+    habitat: "Глибоководдя",
+    value: 77777,
+    isAdminFish777: true
+  };
+  FISH_CATALOG.push(ADMIN_FISH_777);
+
+
+  function clampCoins(val) {
+    const num = Number.isFinite(val) ? Math.round(val) : MIN_COINS;
+    return Math.max(MIN_COINS, Math.min(MAX_COINS, num));
+  }
+
+  function defaultState() {
+    return {
+      coins: 1,
+      level: 1,
+      xp: 0,
+      locationId: 16,
+      ownedRods: [1],
+      equippedRod: 1,
+      rod500kColorIdx: 0,
+      ownedBaits: [1],
+      equippedBait: 1,
+      inventory: [],
+      discovered: FISH_CATALOG.map(f => f.id),
+      isOwner: false,
+      infiniteOwner: false,
+      cleanStreakForAdmin777: 0,
+      lang: "uk"
+    };
+  }
+
+  function normalizeLevelXp(st) {
+    let lvl = Number.isFinite(st.level) && st.level >= 1 ? Math.floor(st.level) : 1;
+    let xp = Number.isFinite(st.xp) && st.xp >= 0 ? Math.floor(st.xp) : 0;
+    let req = xpNeededForLevel(lvl);
+    while (xp >= req) {
+      xp -= req;
+      lvl += 1;
+      req = xpNeededForLevel(lvl);
+    }
+    st.level = lvl;
+    st.xp = xp;
+  }
+
+  function addXp(amount) {
+    const gain = Math.max(0, Math.round(amount));
+    const oldLevel = state.level;
+    state.xp += gain;
+    normalizeLevelXp(state);
+    return { gain, leveledUp: state.level > oldLevel, newLevel: state.level };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("WORLD_FISHING_SAVE_V2") || localStorage.getItem("WORLD_FISHING_SAVE_V1");
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const st = defaultState();
+      st.coins = clampCoins(parsed.coins);
+      st.level = Number.isFinite(parsed.level) && parsed.level >= 1 ? Math.floor(parsed.level) : 1;
+      st.xp = Number.isFinite(parsed.xp) && parsed.xp >= 0 ? Math.floor(parsed.xp) : 0;
+      normalizeLevelXp(st);
+      st.locationId = LOCATIONS.some(l => l.id === parsed.locationId) ? parsed.locationId : 16;
+      st.ownedRods = Array.isArray(parsed.ownedRods) && parsed.ownedRods.length
+        ? Array.from(new Set(parsed.ownedRods.filter(t => RODS.some(r => r.tier === t))))
+        : [1];
+      if (!st.ownedRods.includes(1)) st.ownedRods.unshift(1);
+      st.equippedRod = st.ownedRods.includes(parsed.equippedRod) ? parsed.equippedRod : st.ownedRods[st.ownedRods.length - 1];
+      st.rod500kColorIdx = Number.isInteger(parsed.rod500kColorIdx) && parsed.rod500kColorIdx >= 0 && parsed.rod500kColorIdx < ROD_500K_PALETTES.length ? parsed.rod500kColorIdx : 0;
+      st.ownedBaits = Array.isArray(parsed.ownedBaits) && parsed.ownedBaits.length
+        ? Array.from(new Set(parsed.ownedBaits.filter(id => BAITS.some(b => b.id === id))))
+        : [1];
+      if (!st.ownedBaits.includes(1)) st.ownedBaits.unshift(1);
+      st.equippedBait = st.ownedBaits.includes(parsed.equippedBait) ? parsed.equippedBait : st.ownedBaits[st.ownedBaits.length - 1];
+      st.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+      st.discovered = Array.from(new Set([...(Array.isArray(parsed.discovered) ? parsed.discovered : []), ...FISH_CATALOG.map(f => f.id)]));
+      st.isOwner = Boolean(parsed.isOwner);
+      st.infiniteOwner = Boolean(parsed.infiniteOwner);
+      st.cleanStreakForAdmin777 = Number.isFinite(parsed.cleanStreakForAdmin777) ? Math.max(0, Math.min(1, Math.floor(parsed.cleanStreakForAdmin777))) : 0;
+      st.lang = I18N[parsed.lang] ? parsed.lang : "uk";
+      return st;
+    } catch (_) {
+      return defaultState();
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    state.coins = clampCoins(state.coins);
+    normalizeLevelXp(state);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  const hudLocation = document.getElementById("hud-location");
+  const hudRod = document.getElementById("hud-rod");
+  const hudLvl = document.getElementById("hud-lvl");
+  const hudCoins = document.getElementById("hud-coins");
+  const xpLvlLabel = document.getElementById("xp-lvl-label");
+  const xpText = document.getElementById("xp-text");
+  const xpFill = document.getElementById("xp-fill");
+  const mapBadgeStrip = document.getElementById("map-badge-strip");
+  const gameApp = document.getElementById("game-app");
+  const spotlightBox = document.getElementById("spotlight-box");
+  const mapBgShapes = document.getElementById("map-bg-shapes");
+
+  function applyMapDescriptionBackground(_loc, _animate = false) {
+    if (!spotlightBox) return;
+    spotlightBox.classList.remove("shape-wave", "shape-hex", "shape-pill", "shape-arch", "shape-diamond", "map-pop");
+    spotlightBox.style.background = "";
+    spotlightBox.style.borderColor = "";
+    if (mapBgShapes) mapBgShapes.innerHTML = "";
+  }
+
+  const ZONE_THEMES = {
+    "Прісна вода": "linear-gradient(180deg, #0b2538 0%, #144863 46%, #0f766e 47%, #042f2e 100%)",
+    "Море": "linear-gradient(180deg, #07192b 0%, #0c3152 46%, #0d6e9c 47%, #04253d 100%)",
+    "Тропіки": "linear-gradient(180deg, #092a3b 0%, #0e5a78 46%, #06b6d4 47%, #083344 100%)",
+    "Океан": "linear-gradient(180deg, #051124 0%, #0a2548 46%, #1d4ed8 47%, #091533 100%)",
+    "Полярні води": "linear-gradient(180deg, #0c2238 0%, #1e3a5f 46%, #38bdf8 47%, #0f2942 100%)",
+    "Глибоководдя": "linear-gradient(180deg, #050816 0%, #17153b 46%, #2e1065 47%, #090517 100%)",
+    "Глобальні води": "linear-gradient(180deg, #111827 0%, #1e293b 46%, #0284c7 47%, #082f49 100%)",
+    "Безодня Власника": "radial-gradient(circle at 50% 24%, rgba(250, 204, 21, 0.30) 0%, rgba(168, 85, 247, 0.24) 26%, transparent 56%), linear-gradient(180deg, #05010d 0%, #240842 46%, #581c87 47%, #090214 100%)"
+  };
+
+  const menuToggleBtn = document.getElementById("menu-toggle-btn");
+  const dropdownMenu = document.getElementById("dropdown-menu");
+  const overlayPanel = document.getElementById("overlay-panel");
+  const panelTitle = document.getElementById("panel-title");
+  const panelActions = document.getElementById("panel-actions");
+  const panelBody = document.getElementById("panel-body");
+  const spotlightEmoji = document.getElementById("spotlight-emoji");
+  const spotlightTitle = document.getElementById("spotlight-title");
+  const spotlightSub = document.getElementById("spotlight-sub");
+  const rodVisualWrap = document.getElementById("rod-visual-wrap");
+  const rodStop1 = document.getElementById("rod-stop-1");
+  const rodStop2 = document.getElementById("rod-stop-2");
+  const bobber = document.getElementById("bobber");
+  const fishingLine = document.getElementById("fishing-line");
+  const ripple = document.getElementById("ripple");
+  const castBtn = document.getElementById("cast-btn");
+  const catchMeterWrap = document.getElementById("catch-meter-wrap");
+  const targetZone = document.getElementById("target-zone");
+  const cursorMarker = document.getElementById("cursor-marker");
+  const progressFill = document.getElementById("progress-fill");
+  const toastEl = document.getElementById("toast");
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+  }
+
+  function getCurrentLocation() {
+    return LOCATIONS.find(l => l.id === state.locationId) || LOCATIONS[0];
+  }
+
+  function getCurrentRod() {
+    return RODS.find(r => r.tier === state.equippedRod) || RODS[0];
+  }
+
+  function getCurrentBait() {
+    return BAITS.find(b => b.id === state.equippedBait) || BAITS[0];
+  }
+
+  function getEffectiveRodColors(rod) {
+    if (rod.tier === 11) {
+      const pal = ROD_500K_PALETTES[state.rod500kColorIdx || 0] || ROD_500K_PALETTES[0];
+      return { c1: pal.c1, c2: pal.c2, wing: pal.wing, wingTrim: pal.wingTrim, accent: pal.accent, palName: pal.name };
+    }
+    return { c1: rod.c1, c2: rod.c2, wing: rod.accent, wingTrim: "#ffffff", accent: rod.accent, palName: "" };
+  }
+
+  function renderRodDesignSvg(rod, isMini = false) {
+    const t = rod.tier;
+    const eff = getEffectiveRodColors(rod);
+    const gradId = isMini ? `miniRodG_${t}` : "rodGrad";
+    let shaft = "";
+    let handle = "";
+    let reel = "";
+    let extra = "";
+
+    const pt = (s) => {
+      const u = 1 - s;
+      const x = u * u * 156 + 2 * u * s * 96 + s * s * 42;
+      const y = u * u * 122 + 2 * u * s * 66 + s * s * 24;
+      return [x.toFixed(1), y.toFixed(1)];
+    };
+
+    if (t === 1) {
+      shaft = `<path d="M 156 122 Q 96 66 42 24" fill="none" stroke="url(#${gradId})" stroke-width="6.8" stroke-linecap="round" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#78350f" stroke="#d97706" stroke-width="1.2" />`;
+      reel = `<circle cx="144" cy="110" r="6.5" fill="#92400e" stroke="#fde047" stroke-width="1.4" />`;
+      [0.25, 0.45, 0.65, 0.85].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<circle cx="${x}" cy="${y}" r="3.4" fill="none" stroke="#422006" stroke-width="1.8" />`;
+      });
+      const [lx, ly] = pt(0.75);
+      extra += `<path d="M ${lx} ${ly} Q ${Number(lx)+14} ${Number(ly)-12} ${Number(lx)+22} ${Number(ly)-2} Q ${Number(lx)+10} ${Number(ly)+2} ${lx} ${ly} Z" fill="#22c55e" stroke="#14532d" stroke-width="0.9" />`;
+    } else if (t === 2) {
+      shaft = `<path d="M 156 122 Q 95 68 42 24" fill="none" stroke="url(#${gradId})" stroke-width="6.4" stroke-linecap="round" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#451a03" stroke="#f59e0b" stroke-width="1.3" />`;
+      reel = `<circle cx="144" cy="110" r="8" fill="#78350f" stroke="#fbbf24" stroke-width="1.8" /><circle cx="144" cy="110" r="3" fill="#fef08a" />`;
+      [0.3, 0.55, 0.8, 0.96].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<circle cx="${Number(x)-2}" cy="${Number(y)+3}" r="2.8" fill="none" stroke="#fbbf24" stroke-width="1.5" />`;
+      });
+    } else if (t === 3) {
+      shaft = `<path d="M 156 122 Q 92 64 42 24" fill="none" stroke="url(#${gradId})" stroke-width="6.0" stroke-linecap="round" />
+               <path d="M 150 116 Q 94 63 45 26" fill="none" stroke="#e0f2fe" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.85" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="5" transform="rotate(35 164 123)" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.4" />`;
+      reel = `<circle cx="144" cy="110" r="8" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.7" />`;
+      [0.35, 0.65, 0.92].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<polygon points="${x},${Number(y)-5} ${Number(x)+4},${y} ${x},${Number(y)+5} ${Number(x)-4},${y}" fill="#bae6fd" />`;
+      });
+    } else if (t === 4) {
+      shaft = `<path d="M 156 122 Q 98 64 42 24" fill="none" stroke="url(#${gradId})" stroke-width="5.8" stroke-linecap="round" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="3" transform="rotate(35 164 123)" fill="#1e293b" stroke="#f8fafc" stroke-width="1.5" />`;
+      reel = `<circle cx="144" cy="110" r="8.5" fill="#475569" stroke="#f8fafc" stroke-width="1.8" /><circle cx="137" cy="103" r="4.5" fill="#94a3b8" stroke="#f8fafc" stroke-width="1.2" />`;
+      [0.25, 0.5, 0.75, 0.96].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<circle cx="${Number(x)-2.5}" cy="${Number(y)+3.5}" r="3.1" fill="none" stroke="#f8fafc" stroke-width="1.6" />`;
+      });
+    } else if (t === 5) {
+      shaft = `<path d="M 156 122 Q 95 66 42 24" fill="none" stroke="url(#${gradId})" stroke-width="6.2" stroke-linecap="round" />
+               <path d="M 152 119 C 130 110, 125 85, 102 74 C 82 64, 72 42, 46 27" fill="none" stroke="#10b981" stroke-width="2" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#064e3b" stroke="#34d399" stroke-width="1.4" />`;
+      reel = `<polygon points="144,101 152,110 144,119 136,110" fill="#059669" stroke="#a7f3d0" stroke-width="1.6" />`;
+      [0.32, 0.62, 0.9].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<polygon points="${x},${Number(y)-5.5} ${Number(x)+4.5},${y} ${x},${Number(y)+5.5} ${Number(x)-4.5},${y}" fill="#34d399" stroke="#ecfdf5" stroke-width="0.9" />`;
+      });
+    } else if (t === 6) {
+      shaft = `<path d="M 156 122 Q 98 62 42 24" fill="none" stroke="url(#${gradId})" stroke-width="6.4" stroke-linecap="round" />
+               <path d="M 148 118 Q 95 68 52 33" fill="none" stroke="#818cf8" stroke-width="2.2" stroke-linecap="round" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="2" transform="rotate(35 164 123)" fill="#090d16" stroke="#6366f1" stroke-width="1.5" />`;
+      reel = `<rect x="136" y="102" width="15" height="15" rx="4" transform="rotate(20 144 110)" fill="#1e1b4b" stroke="#a5b4fc" stroke-width="1.6" />`;
+      [0.25, 0.45, 0.65, 0.85, 0.97].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<line x1="${Number(x)-4}" y1="${Number(y)-3}" x2="${Number(x)+4}" y2="${Number(y)+3}" stroke="#c7d2fe" stroke-width="2" />`;
+      });
+    } else if (t === 7) {
+      shaft = `<path d="M 156 122 Q 96 66 42 24" fill="none" stroke="url(#${gradId})" stroke-width="6.6" stroke-linecap="round" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#78350f" stroke="#fde047" stroke-width="1.6" />`;
+      reel = `<circle cx="144" cy="110" r="9" fill="#b45309" stroke="#fef08a" stroke-width="2" /><circle cx="144" cy="110" r="4" fill="#fef08a" />`;
+      extra += `<path d="M 46 28 L 28 14 M 42 24 L 33 10 M 42 24 L 25 22" stroke="#fde047" stroke-width="2.4" stroke-linecap="round" />`;
+      [0.35, 0.68].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<circle cx="${x}" cy="${y}" r="3.6" fill="#fef08a" stroke="#92400e" stroke-width="1" />`;
+      });
+    } else if (t === 8) {
+      shaft = `<path d="M 156 122 Q 94 64 42 24" fill="none" stroke="url(#${gradId})" stroke-width="6.2" stroke-linecap="round" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="5" transform="rotate(35 164 123)" fill="#164e63" stroke="#67e8f9" stroke-width="1.5" />`;
+      reel = `<polygon points="144,100 153,106 150,117 138,117 135,106" fill="#0e7490" stroke="#cffafe" stroke-width="1.6" />`;
+      [0.25, 0.48, 0.72, 0.92].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<polygon points="${x},${y} ${Number(x)+6},${Number(y)-9} ${Number(x)+9},${Number(y)-2}" fill="#a5f3fc" opacity="0.92" />`;
+      });
+      extra += `<circle cx="42" cy="24" r="5" fill="#cffafe" stroke="#06b6d4" stroke-width="1.5" />`;
+    } else if (t === 9) {
+      shaft = `<path d="M 156 122 Q 96 66 42 24" fill="none" stroke="url(#${gradId})" stroke-width="6.8" stroke-linecap="round" />
+               <path d="M 156 122 Q 96 66 42 24" fill="none" stroke="#f5d0fe" stroke-width="1.6" stroke-dasharray="3 6" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#3b0764" stroke="#e879f9" stroke-width="1.6" />`;
+      reel = `<circle cx="144" cy="110" r="9.5" fill="#4c1d95" stroke="#f0abfc" stroke-width="2" /><polygon points="144,103 149,110 144,117 139,110" fill="#f5d0fe" />`;
+      [0.3, 0.6, 0.88].forEach(s => {
+        const [x, y] = pt(s);
+        extra += `<circle cx="${Number(x)+5}" cy="${Number(y)-7}" r="2.6" fill="#e879f9" />
+                  <circle cx="${Number(x)-6}" cy="${Number(y)+6}" r="2.2" fill="#c084fc" />`;
+      });
+      extra += `<polygon points="42,16 48,24 42,32 36,24" fill="#e879f9" stroke="#ffffff" stroke-width="1" />`;
+    } else if (t === 10) {
+      shaft = `<path d="M 156 122 Q 96 66 42 24" fill="none" stroke="url(#${gradId})" stroke-width="7.2" stroke-linecap="round" />
+               <path d="M 154 120 Q 95 65 44 25" fill="none" stroke="#fef08a" stroke-width="2" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#881337" stroke="#fde047" stroke-width="1.8" />`;
+      reel = `<circle cx="144" cy="110" r="10" fill="#9f1239" stroke="#fde047" stroke-width="2.2" /><circle cx="144" cy="110" r="4.5" fill="#fde047" />`;
+      const [wx, wy] = pt(0.55);
+      extra += `<path d="M ${wx} ${wy} C ${Number(wx)+14} ${Number(wy)-18}, ${Number(wx)+28} ${Number(wy)-12}, ${Number(wx)+22} ${Number(wy)+2} Z" fill="#fbbf24" stroke="#fef08a" stroke-width="1" />`;
+      extra += `<path d="M ${wx} ${wy} C ${Number(wx)-16} ${Number(wy)+10}, ${Number(wx)-12} ${Number(wy)+24}, ${Number(wx)+2} ${Number(wy)+18} Z" fill="#f43f5e" stroke="#fde047" stroke-width="1" />`;
+      extra += `<polygon points="34,26 32,14 39,19 42,11 46,19 52,14 49,26" fill="#fde047" stroke="#be123c" stroke-width="1.1" />`;
+    } else if (t === 11) {
+      shaft = `<path d="M 156 122 Q 96 66 42 24" fill="none" stroke="url(#${gradId})" stroke-width="7.0" stroke-linecap="round" />
+               <path d="M 154 120 Q 95 65 44 25" fill="none" stroke="${eff.wingTrim}" stroke-width="1.8" opacity="0.85" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#3b0764" stroke="${eff.accent}" stroke-width="1.6" />`;
+      reel = `<polygon points="144,99 154,110 144,121 134,110" fill="${eff.c1}" stroke="${eff.wingTrim}" stroke-width="1.8" /><circle cx="144" cy="110" r="3.5" fill="${eff.accent}" />`;
+      const [w1x, w1y] = pt(0.38);
+      const [w2x, w2y] = pt(0.68);
+      extra += `<path d="M ${w1x} ${w1y} C ${Number(w1x)-18} ${Number(w1y)-22}, ${Number(w1x)-34} ${Number(w1y)-14}, ${Number(w1x)-24} ${Number(w1y)+4} L ${Number(w1x)-12} ${Number(w1y)+2} Z" fill="${eff.wing}" stroke="${eff.wingTrim}" stroke-width="1.2" />`;
+      extra += `<path d="M ${w1x} ${w1y} C ${Number(w1x)+14} ${Number(w1y)+18}, ${Number(w1x)+28} ${Number(w1y)+14}, ${Number(w1x)+20} ${Number(w1y)-2} Z" fill="${eff.c2}" stroke="${eff.wingTrim}" stroke-width="1.1" />`;
+      extra += `<path d="M ${w2x} ${w2y} C ${Number(w2x)-16} ${Number(w2y)-20}, ${Number(w2x)-30} ${Number(w2y)-12}, ${Number(w2x)-20} ${Number(w2y)+4} Z" fill="${eff.wing}" stroke="${eff.wingTrim}" stroke-width="1.2" />`;
+      extra += `<path d="M ${w2x} ${w2y} C ${Number(w2x)+12} ${Number(w2y)+16}, ${Number(w2x)+24} ${Number(w2y)+12}, ${Number(w2x)+17} ${Number(w2y)-2} Z" fill="${eff.c2}" stroke="${eff.wingTrim}" stroke-width="1.1" />`;
+      extra += `<polygon points="42,15 49,24 42,33 35,24" fill="${eff.accent}" stroke="${eff.wingTrim}" stroke-width="1.2" />`;
+    } else if (t === 12) {
+      shaft = `<path d="M 156 122 Q 96 66 42 24" fill="none" stroke="url(#${gradId})" stroke-width="7.6" stroke-linecap="round" />
+               <path d="M 154 120 Q 95 65 44 25" fill="none" stroke="#fef08a" stroke-width="2.2" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="4" transform="rotate(35 164 123)" fill="#831843" stroke="#38bdf8" stroke-width="1.8" />`;
+      reel = `<polygon points="144,98 155,110 144,122 133,110" fill="#0284c7" stroke="#fde047" stroke-width="2" /><circle cx="144" cy="110" r="4" fill="#fde047" />`;
+      const [w1x, w1y] = pt(0.45);
+      extra += `<path d="M ${w1x} ${w1y} C ${Number(w1x)-20} ${Number(w1y)-24}, ${Number(w1x)-36} ${Number(w1y)-14}, ${Number(w1x)-24} ${Number(w1y)+5} Z" fill="#ec4899" stroke="#fde047" stroke-width="1.3" />`;
+      extra += `<path d="M ${w1x} ${w1y} C ${Number(w1x)+16} ${Number(w1y)+20}, ${Number(w1x)+30} ${Number(w1y)+14}, ${Number(w1x)+20} ${Number(w1y)-2} Z" fill="#38bdf8" stroke="#fde047" stroke-width="1.3" />`;
+      extra += `<polygon points="42,13 50,24 42,35 34,24" fill="#fde047" stroke="#ec4899" stroke-width="1.4" />`;
+    } else if (t === 13) {
+      // Leviathan (ULTRAKILL) inspired admin rod: pale bone-stone spine, crimson flesh/maw, ribs & mask segments
+      shaft = `<path d="M 156 122 Q 96 66 42 24" fill="none" stroke="#991b1b" stroke-width="9.2" stroke-linecap="round" />
+               <path d="M 156 122 Q 96 66 42 24" fill="none" stroke="#f1f5f9" stroke-width="5.6" stroke-linecap="round" stroke-dasharray="11 5" />`;
+      handle = `<rect x="148" y="118" width="32" height="10" rx="3" transform="rotate(35 164 123)" fill="#450a0a" stroke="#e2e8f0" stroke-width="1.6" />`;
+      reel = `<ellipse cx="144" cy="110" rx="10" ry="8" transform="rotate(-38 144 110)" fill="#7f1d1d" stroke="#f8fafc" stroke-width="1.8" />
+              <circle cx="144" cy="110" r="3.5" fill="#fca5a5" />`;
+      // Rib-like bone segments along the Leviathan spine
+      [0.24, 0.42, 0.60, 0.78].forEach((s, idx) => {
+        const [rx, ry] = pt(s);
+        const x = Number(rx), y = Number(ry);
+        extra += `<path d="M ${x - 7} ${y - 6} L ${x + 4} ${y - 13} L ${x + 7} ${y - 8}" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />`;
+        extra += `<path d="M ${x - 5} ${y + 7} L ${x + 5} ${y + 12} L ${x + 8} ${y + 6}" fill="none" stroke="#cbd5e1" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" />`;
+        if (idx === 1 || idx === 2) {
+          extra += `<ellipse cx="${x}" cy="${y}" rx="6.5" ry="5" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.2" />
+                    <circle cx="${x - 2}" cy="${y - 0.5}" r="1.2" fill="#0f172a" />
+                    <circle cx="${x + 2.2}" cy="${y - 0.5}" r="1.2" fill="#0f172a" />
+                    <line x1="${x - 2}" y1="${y + 2.3}" x2="${x + 2}" y2="${y + 2.3}" stroke="#0f172a" stroke-width="1.1" />`;
+        }
+      });
+      // Leviathan maw & pale horn/jaw at the tip
+      extra += `<path d="M 46 28 L 23 14 L 31 27 L 20 35 L 43 32 Z" fill="#991b1b" stroke="#1e1b4b" stroke-width="1.4" stroke-linejoin="round" />
+                <path d="M 45 24 L 22 10 L 34 22 Z" fill="#f8fafc" stroke="#334155" stroke-width="1.3" stroke-linejoin="round" />
+                <path d="M 38 20 L 35 25 M 33 17 L 30 22 M 28 14 L 25 19" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="38" cy="25" r="2.2" fill="#ef4444" />`;
+    }
+
+    return `${shaft}${handle}${reel}${extra}`;
+  }
+
+  function renderBaitPreviewSvg(bait) {
+    if (bait.id === 9) {
+      return `<svg viewBox="0 0 64 56" width="56" height="48" aria-hidden="true" style="flex-shrink:0;">
+        <defs>
+          <linearGradient id="leviMarbleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f3e8ff" />
+            <stop offset="45%" stop-color="#a855f7" />
+            <stop offset="100%" stop-color="#581c87" />
+          </linearGradient>
+        </defs>
+        <path d="M 10 30 L 42 12 L 56 26 L 38 44 L 14 40 Z" fill="url(#leviMarbleGrad)" stroke="#fae8ff" stroke-width="1.6" stroke-linejoin="round" />
+        <path d="M 16 26 Q 28 21 38 28 M 22 35 Q 34 30 46 35 M 20 19 Q 32 16 42 22" fill="none" stroke="#f5d0fe" stroke-width="1.4" opacity="0.85" />
+        <path d="M 40 28 L 58 24 L 46 36 Z" fill="#991b1b" stroke="#fecaca" stroke-width="1.2" />
+        <path d="M 44 27 L 46 31 M 49 26 L 51 30" stroke="#ffffff" stroke-width="1.4" />
+        <circle cx="38" cy="24" r="3.4" fill="#0f172a" stroke="#f0abfc" stroke-width="1.1" />
+        <circle cx="39" cy="23" r="1.1" fill="#ffffff" />
+      </svg>`;
+    }
+    return `<span style="font-size:28px;line-height:1;flex-shrink:0;">${bait.icon}</span>`;
+  }
+
+  function renderRodPreviewSvg(rod) {
+    const eff = getEffectiveRodColors(rod);
+    const gradId = `miniRodG_${rod.tier}`;
+    return `<svg viewBox="12 4 188 140" width="72" height="54" aria-hidden="true" style="flex-shrink:0;">
+      <defs>
+        <linearGradient id="${gradId}" x1="100%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="${eff.c1}" />
+          <stop offset="100%" stop-color="${eff.c2}" />
+        </linearGradient>
+      </defs>
+      ${renderRodDesignSvg(rod, true)}
+    </svg>`;
+  }
+
+  function syncBobberVisual() {
+    const bait = getCurrentBait();
+    const bobberGroup = document.getElementById("bobber-group");
+    if (!bobberGroup) return;
+    if (bait.id === 9) {
+      bobberGroup.innerHTML = `
+        <g transform="translate(31, 108) scale(0.36)">
+          <defs>
+            <linearGradient id="waterLeviMarble" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f3e8ff" />
+              <stop offset="45%" stop-color="#a855f7" />
+              <stop offset="100%" stop-color="#581c87" />
+            </linearGradient>
+          </defs>
+          <path d="M 10 30 L 42 12 L 56 26 L 38 44 L 14 40 Z" fill="url(#waterLeviMarble)" stroke="#fae8ff" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M 16 26 Q 28 21 38 28 M 22 35 Q 34 30 46 35" fill="none" stroke="#f5d0fe" stroke-width="1.8" />
+          <path d="M 40 28 L 58 24 L 46 36 Z" fill="#991b1b" stroke="#fecaca" stroke-width="1.5" />
+          <circle cx="38" cy="24" r="4" fill="#0f172a" stroke="#f0abfc" stroke-width="1.5" />
+        </g>
+      `;
+    } else {
+      const rod = getCurrentRod();
+      const eff = getEffectiveRodColors(rod);
+      bobberGroup.innerHTML = `<circle id="bobber" cx="42" cy="118" r="5.5" fill="${eff.accent}" stroke="#ffffff" stroke-width="1.2" />`;
+    }
+  }
+
+  function applyRodVisual(rod) {
+    const eff = getEffectiveRodColors(rod);
+    rodStop1.setAttribute("stop-color", eff.c1);
+    rodStop2.setAttribute("stop-color", eff.c2);
+
+    const rodBodyGroup = document.getElementById("rod-body-group");
+    if (rodBodyGroup) {
+      rodBodyGroup.innerHTML = renderRodDesignSvg(rod, false);
+    }
+    syncBobberVisual();
+    syncRodAbilityBar(rod);
+  }
+
+  function updateHud() {
+    const loc = getCurrentLocation();
+    const rod = getCurrentRod();
+    state.coins = clampCoins(state.coins);
+    normalizeLevelXp(state);
+    const needXp = xpNeededForLevel(state.level);
+    const xpPct = Math.max(0, Math.min(100, Math.round((state.xp / needXp) * 100)));
+
+    const bait = getCurrentBait();
+    const isInf = Boolean(state.isOwner && state.infiniteOwner);
+    const locLbl = tr("hudLocation").replace(/^🌊\s*/, "");
+    const rodLbl = tr("hudRod").replace(/^🎣\s*/, "");
+    hudLocation.textContent = `🌊 ${locLbl}: ${loc.name}`;
+    hudRod.textContent = `🎣 ${rodLbl} ${tr("hudLvlShort")}${rod.tier} · ${bait.icon}`;
+    hudLvl.textContent = isInf ? `⭐ ${tr("hudLvlInf")}` : `⭐ ${tr("hudLvlShort")}${state.level}`;
+    hudCoins.textContent = isInf ? `🪙 ∞` : `🪙 ${state.coins.toLocaleString("uk-UA")}`;
+    xpLvlLabel.textContent = isInf ? tr("hudLvlInfFull") : `${tr("hudLvlFull")} ${state.level}`;
+    xpText.textContent = isInf ? `∞ / ∞ XP` : `${state.xp} / ${needXp} XP`;
+    xpFill.style.width = isInf ? `100%` : `${xpPct}%`;
+    if (mapBadgeStrip) {
+      mapBadgeStrip.textContent = `🌊 ${loc.name} · ${trHabitat(loc.zone)} · x${loc.mult.toFixed(1)} · 🍀 +${loc.luckPct || 0}%`;
+    }
+    applyLanguageToStaticUi();
+    if (gameApp && ZONE_THEMES[loc.zone]) {
+      gameApp.style.background = ZONE_THEMES[loc.zone];
+      gameApp.classList.toggle("admin-bg-active", Boolean(loc.isAdminBg));
+    }
+    applyMapDescriptionBackground(loc, false);
+    applyRodVisual(rod);
+  }
+
+
+  const langToggleBtn = document.getElementById("lang-toggle-btn");
+  if (langToggleBtn) {
+    langToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const order = ["uk", "ru", "en"];
+      const idx = order.indexOf(getLang());
+      state.lang = order[(idx + 1) % order.length];
+      saveState();
+      updateHud();
+      if (activePanel) renderPanel();
+      showToast(state.lang === "uk" ? "Мова: Українська" : (state.lang === "ru" ? "Язык: Русский" : "Language: English"));
+    });
+  }
+
+  menuToggleBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    dropdownMenu.classList.toggle("open");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!dropdownMenu.contains(e.target) && e.target !== menuToggleBtn) {
+      dropdownMenu.classList.remove("open");
+    }
+  });
+
+  let activePanel = null;
+  let indexFilter = "Усі";
+
+  document.querySelectorAll(".menu-item-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-open");
+      dropdownMenu.classList.remove("open");
+      openPanel(target);
+    });
+  });
+
+  function closePanel() {
+    activePanel = null;
+    overlayPanel.classList.remove("open");
+  }
+
+  function openPanel(name) {
+    activePanel = name;
+    overlayPanel.classList.add("open");
+    renderPanel();
+  }
+
+  function sellAllFish() {
+    if (!state.inventory.length) {
+      showToast(tr("invEmpty"));
+      return;
+    }
+    const loc = getCurrentLocation();
+    let totalEarned = 0;
+    for (const item of state.inventory) {
+      totalEarned += Math.max(1, Math.round(item.value * loc.mult));
+    }
+    const prevCoins = state.coins;
+    state.coins = clampCoins(state.coins + totalEarned);
+    const actualGain = state.coins - prevCoins;
+    state.inventory = [];
+    saveState();
+    updateHud();
+    showToast(tr("soldToast")(actualGain.toLocaleString("uk-UA")));
+    if (activePanel === "shop") renderPanel();
+  }
+
+  function buyXpBoost() {
+    const boostCost = 15;
+    const boostXp = 45;
+    if (state.coins < boostCost) {
+      showToast(tr("noCoinsToast"));
+      return;
+    }
+    state.coins = clampCoins(state.coins - boostCost);
+    const res = addXp(boostXp);
+    saveState();
+    updateHud();
+    showToast(res.leveledUp ? tr("levelUpToast")(res.newLevel, boostXp) : tr("xpGainToast")(boostXp));
+    if (activePanel === "shop") renderPanel();
+  }
+
+  function renderPanel() {
+    panelActions.innerHTML = "";
+    panelBody.innerHTML = "";
+
+    if (activePanel === "shop") {
+      const needXp = xpNeededForLevel(state.level);
+      const shopLvlTxt = state.infiniteOwner ? "⭐ Р.∞" : `⭐ Р.${state.level} (${state.xp}/${needXp} XP)`;
+      const shopCoinTxt = state.infiniteOwner ? "🪙 ∞" : `🪙 ${state.coins.toLocaleString("uk-UA")}`;
+      panelTitle.innerHTML = `<span>${tr("shopTitle")}</span><span class="pill lvl-pill">${shopLvlTxt}</span><span class="pill coin-pill">${shopCoinTxt}</span>`;
+
+      const xpBtn = document.createElement("button");
+      xpBtn.className = "btn btn-gold";
+      xpBtn.textContent = `+45 XP (15 🪙)`;
+      xpBtn.disabled = state.coins < 15;
+      xpBtn.addEventListener("click", buyXpBoost);
+
+      const sellBtn = document.createElement("button");
+      sellBtn.className = "btn btn-green";
+      sellBtn.textContent = `${tr("sellBtn")} (${state.inventory.length})`;
+      sellBtn.disabled = state.inventory.length === 0;
+      sellBtn.addEventListener("click", sellAllFish);
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "btn btn-close";
+      closeBtn.textContent = tr("closeBtn");
+      closeBtn.addEventListener("click", closePanel);
+
+      panelActions.appendChild(xpBtn);
+      panelActions.appendChild(sellBtn);
+      panelActions.appendChild(closeBtn);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      if (state.isOwner) {
+        const ownerRod = RODS.find(r => r.tier === 13);
+        if (ownerRod) {
+          const owned = state.ownedRods.includes(ownerRod.tier);
+          const equipped = state.equippedRod === ownerRod.tier;
+          const oCard = document.createElement("div");
+          oCard.className = "card";
+          oCard.style.borderColor = "rgba(250, 204, 21, 0.85)";
+          oCard.style.background = "rgba(42, 24, 10, 0.92)";
+          oCard.innerHTML = `
+            <div>
+              <div class="card-top" style="align-items:center;">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                  ${renderRodPreviewSvg(ownerRod)}
+                  <div class="card-name">👑 ${ownerRod.name}</div>
+                </div>
+                <span class="rarity-badge r-legendary">OWNER</span>
+              </div>
+              <div class="card-meta">Ексклюзив власника · Сила: x${ownerRod.power.toFixed(1)} · Удача: +${ownerRod.luckPct}% · Зона: ${Math.round(ownerRod.zoneWidth * 100)}%</div>
+            </div>
+          `;
+          const oBtn = document.createElement("button");
+          if (equipped) {
+            oBtn.className = "btn";
+            oBtn.textContent = "Обрано";
+            oBtn.disabled = true;
+          } else {
+            oBtn.className = "btn btn-gold";
+            oBtn.textContent = owned ? "Взяти в руки" : "Отримати (Власник)";
+            oBtn.addEventListener("click", () => {
+              if (!state.ownedRods.includes(13)) state.ownedRods.push(13);
+              state.equippedRod = 13;
+              saveState();
+              updateHud();
+              showToast("👑 Взято адмін-вудку: Левіафан ULTRAKILL!");
+              renderPanel();
+            });
+          }
+          oCard.appendChild(oBtn);
+          grid.appendChild(oCard);
+        }
+
+        const ownerMaxCard = document.createElement("div");
+        ownerMaxCard.className = "card";
+        ownerMaxCard.style.borderColor = "rgba(250, 204, 21, 0.85)";
+        ownerMaxCard.style.background = "rgba(42, 24, 10, 0.92)";
+        ownerMaxCard.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-name">👑 Безкінечність Власника</div>
+              <span class="rarity-badge r-legendary">∞ ГРОШІ / ЛВЛ</span>
+            </div>
+            <div class="card-meta">Безкінечні гроші (∞) + Рівень ∞ + усі вудки та наживки</div>
+          </div>
+        `;
+        const ownerMaxBtn = document.createElement("button");
+        ownerMaxBtn.className = "btn btn-green";
+        ownerMaxBtn.textContent = state.infiniteOwner ? "✅ ∞ Активовано" : "Увімкнути ∞";
+        ownerMaxBtn.addEventListener("click", () => {
+          state.infiniteOwner = true;
+          state.coins = MAX_COINS;
+          state.level = 999999;
+          state.xp = xpNeededForLevel(999999) - 1;
+          RODS.forEach(r => { if (!state.ownedRods.includes(r.tier)) state.ownedRods.push(r.tier); });
+          BAITS.forEach(b => { if (!state.ownedBaits.includes(b.id)) state.ownedBaits.push(b.id); });
+          saveState();
+          updateHud();
+          showToast("👑 Активовано безкінечні гроші та рівень ∞!");
+          renderPanel();
+        });
+        ownerMaxCard.appendChild(ownerMaxBtn);
+        grid.appendChild(ownerMaxCard);
+      }
+
+      RODS.filter(r => !r.donatePriceUah && !r.ownerOnly).forEach(rod => {
+        const owned = state.ownedRods.includes(rod.tier);
+        const equipped = state.equippedRod === rod.tier;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top" style="align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${renderRodPreviewSvg(rod)}
+                <div class="card-name">Рівень ${rod.tier}: ${rod.name}</div>
+              </div>
+              <span class="rarity-badge r-rare">x${rod.power.toFixed(2)}</span>
+            </div>
+            <div class="card-meta">Зона: ${Math.round(rod.zoneWidth * 100)}% · Удача: +${rod.luckPct}% · Коливання: ${Math.round((rod.oscMult - 1) * 100)}% · Ціна: ${rod.price.toLocaleString("uk-UA")} 🪙${rod.ability ? `<br>⚡ Здібність: ${rod.ability}` : ""}</div>
+          </div>
+        `;
+
+        const actionBtn = document.createElement("button");
+        if (equipped) {
+          actionBtn.className = "btn";
+          actionBtn.textContent = "Обрано";
+          actionBtn.disabled = true;
+        } else if (owned) {
+          actionBtn.className = "btn";
+          actionBtn.textContent = "Взяти в руки";
+          actionBtn.addEventListener("click", () => {
+            state.equippedRod = rod.tier;
+            saveState();
+            updateHud();
+            showToast(`Взято: ${rod.name}`);
+            renderPanel();
+          });
+        } else {
+          actionBtn.className = "btn btn-gold";
+          actionBtn.textContent = `Купити (${rod.price.toLocaleString("uk-UA")} 🪙)`;
+          actionBtn.disabled = !state.infiniteOwner && state.coins < rod.price;
+          actionBtn.addEventListener("click", () => {
+            if (!state.infiniteOwner && state.coins < rod.price) return;
+            if (!state.infiniteOwner) state.coins = clampCoins(state.coins - rod.price);
+            if (!state.ownedRods.includes(rod.tier)) {
+              state.ownedRods.push(rod.tier);
+            }
+            state.equippedRod = rod.tier;
+            saveState();
+            updateHud();
+            showToast(`Куплено: ${rod.name}`);
+            renderPanel();
+          });
+        }
+
+        card.appendChild(actionBtn);
+        grid.appendChild(card);
+      });
+
+      panelBody.appendChild(grid);
+
+      const baitTitle = document.createElement("div");
+      baitTitle.style.cssText = "margin:14px 0 8px 0;font-size:14px;font-weight:800;color:#bae6fd;";
+      baitTitle.textContent = "🪱 Наживки";
+      panelBody.appendChild(baitTitle);
+
+      const baitGrid = document.createElement("div");
+      baitGrid.className = "grid-cards";
+
+      BAITS.filter(b => !b.ownerOnly || state.isOwner).forEach(bait => {
+        const owned = state.ownedBaits.includes(bait.id) || bait.ownerOnly;
+        const equipped = state.equippedBait === bait.id;
+
+        const bCard = document.createElement("div");
+        bCard.className = "card";
+        if (bait.ownerOnly) {
+          bCard.style.borderColor = "rgba(192, 132, 252, 0.85)";
+          bCard.style.background = "rgba(38, 16, 62, 0.92)";
+        }
+        const luckDisp = bait.luckPct >= 1e12 ? bait.luckPct.toExponential(0) : `+${bait.luckPct}`;
+        const metaTxt = bait.ownerOnly
+          ? `Удача: ${luckDisp}% · 10 000 000 🪙 за рибу · Макс XP`
+          : `Удача: +${bait.luckPct}% · +${bait.xpBonus} XP · +${bait.speedBonus}% тяга · Ціна: ${bait.price.toLocaleString("uk-UA")} 🪙`;
+        bCard.innerHTML = `
+          <div>
+            <div class="card-top" style="align-items:center;">
+              <div class="card-name" style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${renderBaitPreviewSvg(bait)}
+                <span>${bait.name}</span>
+              </div>
+              <span class="rarity-badge ${bait.ownerOnly ? "r-secret" : "r-uncommon"}">${bait.ownerOnly ? "OWNER" : `x${bait.coinMult.toFixed(2)} 🪙`}</span>
+            </div>
+            <div class="card-meta">${metaTxt}</div>
+          </div>
+        `;
+
+        const bBtn = document.createElement("button");
+        if (equipped) {
+          bBtn.className = "btn";
+          bBtn.textContent = "Обрано";
+          bBtn.disabled = true;
+        } else if (owned) {
+          bBtn.className = bait.ownerOnly ? "btn btn-gold" : "btn";
+          bBtn.textContent = "Начепити";
+          bBtn.addEventListener("click", () => {
+            if (!state.ownedBaits.includes(bait.id)) state.ownedBaits.push(bait.id);
+            state.equippedBait = bait.id;
+            saveState();
+            updateHud();
+            showToast(`Наживка: ${bait.name}`);
+            renderPanel();
+          });
+        } else {
+          bBtn.className = "btn btn-gold";
+          bBtn.textContent = `Купити (${bait.price.toLocaleString("uk-UA")} 🪙)`;
+          bBtn.disabled = !state.infiniteOwner && state.coins < bait.price;
+          bBtn.addEventListener("click", () => {
+            if (!state.infiniteOwner && state.coins < bait.price) return;
+            if (!state.infiniteOwner) state.coins = clampCoins(state.coins - bait.price);
+            if (!state.ownedBaits.includes(bait.id)) {
+              state.ownedBaits.push(bait.id);
+            }
+            state.equippedBait = bait.id;
+            saveState();
+            updateHud();
+            showToast(`Куплено наживку: ${bait.name}`);
+            renderPanel();
+          });
+        }
+
+        bCard.appendChild(bBtn);
+        baitGrid.appendChild(bCard);
+      });
+
+      panelBody.appendChild(baitGrid);
+    } else if (activePanel === "index") {
+      const visibleCatalog = FISH_CATALOG.filter(f => f.id !== 777).concat([ADMIN_FISH_777]);
+      const visCount = visibleCatalog.length;
+      panelTitle.innerHTML = `<span>${tr("indexTitle")}</span><span class="pill">${visCount} / ${visCount}</span>`;
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "btn btn-close";
+      closeBtn.textContent = tr("closeBtn");
+      closeBtn.addEventListener("click", closePanel);
+      panelActions.appendChild(closeBtn);
+
+      const filterRow = document.createElement("div");
+      filterRow.className = "filter-row";
+      [tr("allFishLabel"), ...HABITATS, "Безодня Власника"].forEach(h => {
+        const chip = document.createElement("button");
+        chip.className = "chip-btn" + (indexFilter === h ? " active" : "");
+        chip.textContent = trHabitat(h);
+        chip.addEventListener("click", () => {
+          indexFilter = h;
+          renderPanel();
+        });
+        filterRow.appendChild(chip);
+      });
+      panelBody.appendChild(filterRow);
+
+      const list = (indexFilter === "Усі" || indexFilter === I18N.ru.allFishLabel || indexFilter === I18N.en.allFishLabel)
+        ? visibleCatalog
+        : visibleCatalog.filter(f => f.habitat === indexFilter);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      list.forEach(fish => {
+        const caughtByPlayer = state.discovered.includes(fish.id);
+        const rar = RARITIES[fish.rarity]; const rarNameLocalized = trRarity(fish.rarity);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-name" style="display:flex;align-items:center;gap:6px;">
+                ${renderFishSvg(fish, 42)}
+                <span>#${fish.id} ${fish.name}</span>
+              </div>
+              <span class="rarity-badge ${rar.cls}">${rarNameLocalized}</span>
+            </div>
+            <div class="card-meta">${fish.id === 777 ? `#777 · MYTHIC / ADMIN · 77.7 кг · 1.8 м · ${fish.habitat}` : `${trHabitat(fish.habitat)} · ${tr("basePriceLabel")}: ${fish.value.toLocaleString("uk-UA")} 🪙`}${caughtByPlayer ? ` · ${tr("caughtTag")}` : ""}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      panelBody.appendChild(grid);
+    } else if (activePanel === "donate") {
+      panelTitle.innerHTML = `<span>${tr("donateTitle")}</span><span class="pill coin-pill">🪙 ${state.coins.toLocaleString("uk-UA")}</span>${state.isOwner ? '<span class="rarity-badge r-secret">👑 OWNER</span>' : ''}`;
+
+      const ownerAuthBtn = document.createElement("button");
+      ownerAuthBtn.className = "btn";
+      ownerAuthBtn.style.cssText = "font-size:11.5px;padding:5px 9px;opacity:0.85;";
+      ownerAuthBtn.textContent = state.isOwner ? "💳 Моя картка" : "🔑";
+      ownerAuthBtn.addEventListener("click", () => {
+        if (state.isOwner) {
+          openPayoutSettingsModal();
+          return;
+        }
+        openOwnerPinModal();
+      });
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "btn btn-close";
+      closeBtn.textContent = tr("closeBtn");
+      closeBtn.addEventListener("click", closePanel);
+      panelActions.appendChild(ownerAuthBtn);
+      panelActions.appendChild(closeBtn);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      const donateRod = RODS.find(r => r.tier === 12);
+      if (donateRod) {
+        const owned = state.ownedRods.includes(donateRod.tier);
+        const equipped = state.equippedRod === donateRod.tier;
+        const rodCard = document.createElement("div");
+        rodCard.className = "card";
+        rodCard.style.borderColor = "rgba(236, 72, 153, 0.55)";
+        rodCard.innerHTML = `
+          <div>
+            <div class="card-top" style="align-items:center;">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                ${renderRodPreviewSvg(donateRod)}
+                <div class="card-name">💎 ${donateRod.name}</div>
+              </div>
+              <span class="rarity-badge r-secret">49 грн</span>
+            </div>
+            <div class="card-meta">Сила: x${donateRod.power.toFixed(2)} · Удача: +${donateRod.luckPct}% · Зона: ${Math.round(donateRod.zoneWidth * 100)}%</div>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        if (equipped) {
+          btn.className = "btn";
+          btn.textContent = "Обрано";
+          btn.disabled = true;
+        } else if (owned) {
+          btn.className = "btn btn-green";
+          btn.textContent = "Взяти в руки";
+          btn.addEventListener("click", () => {
+            state.equippedRod = donateRod.tier;
+            saveState();
+            updateHud();
+            showToast(`Взято: ${donateRod.name}`);
+            renderPanel();
+          });
+        } else {
+          btn.className = "btn btn-gold";
+          btn.textContent = "49 грн";
+          btn.addEventListener("click", () => {
+            openPayModal("Кристальний Титан (VIP)", 49, () => {
+              if (!state.ownedRods.includes(12)) state.ownedRods.push(12);
+              state.equippedRod = 12;
+              saveState();
+              updateHud();
+              showToast("✅ Отримано: Кристальний Титан (VIP)");
+              if (activePanel === "donate") renderPanel();
+            });
+          });
+        }
+        rodCard.appendChild(btn);
+        grid.appendChild(rodCard);
+      }
+
+      const packs = [
+        {
+          title: "Стартовий мішок монет",
+          desc: "+25 000 монет",
+          priceUah: 29,
+          onBuy: () => {
+            state.coins = clampCoins(state.coins + 25000);
+            saveState();
+            updateHud();
+            showToast("✅ +25 000 монет");
+            if (activePanel === "donate") renderPanel();
+          }
+        },
+        {
+          title: "Скриня Магната",
+          desc: "+250 000 монет + 500 XP",
+          priceUah: 79,
+          onBuy: () => {
+            state.coins = clampCoins(state.coins + 250000);
+            addXp(500);
+            saveState();
+            updateHud();
+            showToast("✅ +250 000 монет і +500 XP");
+            if (activePanel === "donate") renderPanel();
+          }
+        },
+        {
+          title: "Максимум багатства",
+          desc: "До 2 000 000 монет + 2 000 XP",
+          priceUah: 149,
+          onBuy: () => {
+            state.coins = clampCoins(state.coins + 2000000);
+            addXp(2000);
+            saveState();
+            updateHud();
+            showToast("✅ Максимум монет і +2 000 XP");
+            if (activePanel === "donate") renderPanel();
+          }
+        }
+      ];
+
+      packs.forEach(p => {
+        const pCard = document.createElement("div");
+        pCard.className = "card";
+        pCard.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-name">💰 ${p.title}</div>
+              <span class="rarity-badge r-legendary">${p.priceUah} грн</span>
+            </div>
+            <div class="card-meta">${p.desc}</div>
+          </div>
+        `;
+        const pBtn = document.createElement("button");
+        pBtn.className = "btn btn-gold";
+        pBtn.textContent = `${p.priceUah} грн`;
+        pBtn.addEventListener("click", () => openPayModal(p.title, p.priceUah, p.onBuy));
+        pCard.appendChild(pBtn);
+        grid.appendChild(pCard);
+      });
+
+      panelBody.appendChild(grid);
+    } else if (activePanel === "maps") {
+      panelTitle.innerHTML = `<span>${tr("mapsTitle")}</span><span class="pill">${tr("mapsCount")(LOCATIONS.length)}</span>`;
+
+      const closeBtn = document.createElement("button");
+      closeBtn.className = "btn btn-close";
+      closeBtn.textContent = tr("closeBtn");
+      closeBtn.addEventListener("click", closePanel);
+      panelActions.appendChild(closeBtn);
+
+      const grid = document.createElement("div");
+      grid.className = "grid-cards";
+
+      LOCATIONS.forEach(loc => {
+        const current = state.locationId === loc.id;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-name">${loc.id}. ${loc.name}</div>
+              <span class="rarity-badge r-uncommon">x${loc.mult.toFixed(1)}</span>
+            </div>
+            <div class="card-meta">${trHabitat(loc.zone)} · 🍀 +${loc.luckPct || 0}% ${tr("luckLabel").toLowerCase()} · ${tr("allFishPool")}</div>
+          </div>
+        `;
+
+        const btn = document.createElement("button");
+        btn.className = current ? "btn" : "btn btn-gold";
+        btn.textContent = current ? "Активна локація" : "Перейти";
+        btn.disabled = current || phase !== "idle";
+        btn.addEventListener("click", () => {
+          if (phase !== "idle") {
+            showToast(tr("waitCastToast"));
+            return;
+          }
+          state.locationId = loc.id;
+          saveState();
+          updateHud();
+          applyMapDescriptionBackground(loc, true);
+          spotlightEmoji.textContent = "🌊";
+          spotlightTitle.textContent = `${tr("mapCardPrefix")}: ${loc.name}`;
+          spotlightSub.textContent = tr("mapCardSub")(trHabitat(loc.zone), loc.mult.toFixed(1));
+          showToast(tr("mapChangedToast")(loc.name));
+          renderPanel();
+        });
+
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+
+      panelBody.appendChild(grid);
+    }
+  }
+
+  let phase = "idle";
+  let rafId = null;
+  let holdingRight = false;
+
+  let cursorPos = 0.2;
+  let zonePos = 0.35;
+  let zoneWidth = 0.25;
+  let catchProgress = 0;
+  let targetFish = null;
+  let lastFrameTime = 0;
+
+  let luck50Until = 0;
+  let luck50CooldownUntil = 0;
+  let abilityUiInterval = null;
+
+  const btnRodColor = document.getElementById("btn-rod-color");
+  const btnRodLuck50 = document.getElementById("btn-rod-luck50");
+  const rodAbilityBar = document.getElementById("rod-ability-bar");
+
+  function syncRodAbilityBar(rod) {
+    const activeRod = rod || getCurrentRod();
+    if (!rodAbilityBar) return;
+    if (activeRod.tier !== 11) {
+      rodAbilityBar.style.display = "none";
+      return;
+    }
+    rodAbilityBar.style.display = "flex";
+    const now = Date.now();
+    const pal = ROD_500K_PALETTES[state.rod500kColorIdx || 0] || ROD_500K_PALETTES[0];
+    if (btnRodColor) {
+      btnRodColor.textContent = `🎨 Колір: ${pal.name}`;
+    }
+    if (btnRodLuck50) {
+      if (now < luck50Until) {
+        const rem = Math.max(0.1, (luck50Until - now) / 1000).toFixed(1);
+        btnRodLuck50.textContent = `🍀 Удача x50 (${rem}с)`;
+        btnRodLuck50.disabled = true;
+      } else if (now < luck50CooldownUntil) {
+        const cd = Math.ceil((luck50CooldownUntil - now) / 1000);
+        btnRodLuck50.textContent = `⏳ x50 КД (${cd}с)`;
+        btnRodLuck50.disabled = true;
+      } else {
+        btnRodLuck50.textContent = `🍀 Удача x50 (5с)`;
+        btnRodLuck50.disabled = false;
+      }
+    }
+  }
+
+  if (btnRodColor) {
+    btnRodColor.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const rod = getCurrentRod();
+      if (rod.tier !== 11) return;
+      state.rod500kColorIdx = ((state.rod500kColorIdx || 0) + 1) % ROD_500K_PALETTES.length;
+      saveState();
+      applyRodVisual(rod);
+      const pal = ROD_500K_PALETTES[state.rod500kColorIdx];
+      showToast(`Колір вудки: ${pal.name}`);
+    });
+  }
+
+  if (btnRodLuck50) {
+    btnRodLuck50.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const rod = getCurrentRod();
+      if (rod.tier !== 11) return;
+      const now = Date.now();
+      if (now < luck50Until || now < luck50CooldownUntil) return;
+      luck50Until = now + 5000;
+      luck50CooldownUntil = now + 25000;
+      syncRodAbilityBar(rod);
+      showToast("🍀 Активовано Удача x50 на 5 секунд!");
+      if (!abilityUiInterval) {
+        abilityUiInterval = setInterval(() => {
+          const cur = getCurrentRod();
+          syncRodAbilityBar(cur);
+          const tNow = Date.now();
+          if (tNow >= luck50Until && tNow >= luck50CooldownUntil) {
+            clearInterval(abilityUiInterval);
+            abilityUiInterval = null;
+          }
+        }, 150);
+      }
+    });
+  }
+
+  function getTotalLuckPct() {
+    const rod = getCurrentRod();
+    const bait = getCurrentBait();
+    if (rod.tier === 13 || bait.id === 9) {
+      return 100000000000000000;
+    }
+    const loc = getCurrentLocation();
+    const levelBonus = Math.max(0, (state.level - 1) * 0.8);
+    const baseLuck = (rod.luckPct || 0) + (bait.luckPct || 0) + (loc.luckPct || 0) + levelBonus;
+    const mult50 = (rod.tier === 11 && Date.now() < luck50Until) ? 50 : 1;
+    return baseLuck * mult50;
+  }
+
+  const ADMIN_BOSS_CHANCE_PCT = 0.00000000000000000000000000000000000000000000000000000000000000000000000001; // 1e-74%
+
+  let queuedFish777ThisCast = false;
+
+  function pickFishForLocation(loc) {
+    if (queuedFish777ThisCast) {
+      return ADMIN_FISH_777;
+    }
+    if (state.isOwner) {
+      const adminRoll = Math.random() * 100;
+      if (adminRoll < ADMIN_BOSS_CHANCE_PCT) {
+        return ADMIN_BOSS_FISH[Math.floor(Math.random() * ADMIN_BOSS_FISH.length)];
+      }
+    }
+    const luckPct = getTotalLuckPct();
+    const secretChance = Math.min(40, 1 + luckPct * 0.35);
+    if (Math.random() * 100 < secretChance) {
+      return SECRET_FISH[Math.floor(Math.random() * SECRET_FISH.length)];
+    }
+
+    const availableIndices = [0, 1, 2, 3, 4, 5];
+
+    const weighted = availableIndices.map(rIdx => {
+      const baseChance = RARITIES[rIdx].chancePct || 10;
+      const luckBoost = rIdx >= 1 ? luckPct * Math.pow(rIdx, 1.35) * 0.75 : 0;
+      return { rIdx, weight: Math.max(1, baseChance + luckBoost) };
+    });
+
+    const totalWeight = weighted.reduce((acc, item) => acc + item.weight, 0);
+    let roll = Math.random() * totalWeight;
+    let chosenRarity = weighted[0].rIdx;
+    for (const item of weighted) {
+      roll -= item.weight;
+      if (roll <= 0) {
+        chosenRarity = item.rIdx;
+        break;
+      }
+    }
+
+    const pool = FISH_CATALOG.filter(f => f.rarity === chosenRarity && f.id <= 450);
+    const list = pool.length ? pool : FISH_CATALOG.filter(f => f.id <= 450);
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function triggerRipple() {
+    ripple.classList.remove("active");
+    void ripple.offsetWidth;
+    ripple.classList.add("active");
+  }
+
+  const hookedFishStage = document.getElementById("hooked-fish-stage");
+  const hookedFishArtwork = document.getElementById("hooked-fish-artwork");
+  const hookedFishInfo = document.getElementById("hooked-fish-info");
+  const castPowerWrap = document.getElementById("cast-power-wrap");
+  const castPowerMarker = document.getElementById("cast-power-marker");
+  const castZoneLabel = document.getElementById("cast-zone-label");
+
+  let hookHideTimer = null;
+  let chargingCast = false;
+  let castMeterVal = 0;
+  let castMeterDir = 1;
+  let castChargeRaf = null;
+  let castChargeLastTime = 0;
+
+  function clearHookedFish() {
+    if (hookHideTimer) {
+      clearTimeout(hookHideTimer);
+      hookHideTimer = null;
+    }
+    if (hookedFishStage) hookedFishStage.classList.remove("active", "admin-catch-anim");
+    if (hookedFishArtwork) hookedFishArtwork.innerHTML = "";
+    if (hookedFishInfo) hookedFishInfo.innerHTML = "";
+  }
+
+  function showCenterCaughtFish(fish, sellPrice, autoHideMs = 3000) {
+    if (!hookedFishStage || !hookedFishArtwork || !fish) return;
+    if (hookHideTimer) {
+      clearTimeout(hookHideTimer);
+      hookHideTimer = null;
+    }
+    const is777 = fish.id === 777;
+    const rarName = is777 ? "MYTHIC / ADMIN (#777)" : (RARITIES[fish.rarity] ? RARITIES[fish.rarity].name : "Звичайна");
+    hookedFishArtwork.innerHTML = renderFishSvg(fish, is777 ? 78 : 68);
+    if (hookedFishInfo) {
+      hookedFishInfo.innerHTML = is777
+        ? `
+          <div class="fish-info-row" style="color:#fde047;">★ СЮРПРИЗ! #777 ADMIN FISH ★</div>
+          <div class="fish-info-row">Рідкість: ${rarName}</div>
+          <div class="fish-info-row">Вага: 77.7 кг · Довжина: 1.8 м</div>
+          <div class="fish-info-coins">Гроші: ${sellPrice.toLocaleString("uk-UA")} 🪙</div>
+        `
+        : `
+          <div class="fish-info-row">Рідкість: ${rarName}</div>
+          <div class="fish-info-row">Вид: ${fish.habitat}</div>
+          <div class="fish-info-row">Назва: ${fish.name}</div>
+          <div class="fish-info-coins">Гроші: ${sellPrice.toLocaleString("uk-UA")} 🪙</div>
+        `;
+    }
+    hookedFishStage.classList.remove("active", "admin-catch-anim");
+    void hookedFishStage.offsetWidth;
+    hookedFishStage.classList.add("active");
+    if (is777) {
+      hookedFishStage.classList.add("admin-catch-anim");
+    }
+
+    if (autoHideMs > 0) {
+      hookHideTimer = setTimeout(() => {
+        clearHookedFish();
+      }, autoHideMs);
+    }
+  }
+
+  function getCastZoneInfo(val) {
+    if (val < 0.32) return { label: "🟢 Green", isRed: false };
+    if (val < 0.58) return { label: "🟡 Yellow", isRed: false };
+    if (val < 0.78) return { label: "🟠 Orange", isRed: false };
+    return { label: "🔴 Red", isRed: true };
+  }
+
+  function updateCastMeterVisual() {
+    if (castPowerMarker) {
+      castPowerMarker.style.left = `${(castMeterVal * 100).toFixed(1)}%`;
+    }
+    if (castZoneLabel) {
+      castZoneLabel.textContent = getCastZoneInfo(castMeterVal).label;
+    }
+  }
+
+  function beginChargeCast() {
+    if (phase !== "idle" || chargingCast) return;
+    closePanel();
+    dropdownMenu.classList.remove("open");
+    clearHookedFish();
+
+    chargingCast = true;
+    castMeterVal = 0.04;
+    castMeterDir = 1;
+    castBtn.style.display = "none";
+    if (castPowerWrap) castPowerWrap.classList.add("active");
+    updateCastMeterVisual();
+
+    rodVisualWrap.classList.remove("windup", "casting-forward", "reeling", "landing-fish");
+    void rodVisualWrap.offsetWidth;
+    rodVisualWrap.classList.add("windup");
+
+    spotlightEmoji.innerHTML = "⚡";
+    spotlightTitle.textContent = tr("chargeTitle");
+    spotlightSub.textContent = tr("chargeSub");
+
+    castChargeLastTime = performance.now();
+    castChargeRaf = requestAnimationFrame(stepChargeCast);
+  }
+
+  function stepChargeCast(now) {
+    if (!chargingCast) return;
+    const dt = Math.min(0.05, (now - castChargeLastTime) / 1000);
+    castChargeLastTime = now;
+
+    const speed = 1.05;
+    castMeterVal += castMeterDir * speed * dt;
+    if (castMeterVal >= 1.0) {
+      castMeterVal = 1.0;
+      castMeterDir = -1;
+    } else if (castMeterVal <= 0.0) {
+      castMeterVal = 0.0;
+      castMeterDir = 1;
+    }
+
+    updateCastMeterVisual();
+    castChargeRaf = requestAnimationFrame(stepChargeCast);
+  }
+
+  function releaseChargeCast() {
+    if (!chargingCast) return;
+    chargingCast = false;
+    if (castChargeRaf) {
+      cancelAnimationFrame(castChargeRaf);
+      castChargeRaf = null;
+    }
+
+    const zoneInfo = getCastZoneInfo(castMeterVal);
+    if (castPowerWrap) castPowerWrap.classList.remove("active");
+    castBtn.style.display = "inline-block";
+
+    let perfectBonusText = "";
+    if (zoneInfo.isRed) {
+      const xpRes = addXp(50);
+      saveState();
+      updateHud();
+      perfectBonusText = xpRes.leveledUp
+        ? ` · Perfect! +50 XP · 🎉 Рівень ${xpRes.newLevel}`
+        : " · Perfect! +50 XP";
+      showToast(tr("perfectToast"));
+    }
+
+    launchCastWithBonus(zoneInfo, perfectBonusText);
+  }
+
+  function launchCastWithBonus(zoneInfo, perfectBonusText) {
+    if (phase !== "idle") return;
+    phase = "waiting";
+    castBtn.disabled = true;
+    castBtn.textContent = tr("castingBtn");
+
+    rodVisualWrap.classList.remove("windup", "casting-forward", "reeling", "landing-fish");
+    void rodVisualWrap.offsetWidth;
+    rodVisualWrap.classList.add("windup");
+
+    spotlightEmoji.innerHTML = zoneInfo.isRed ? "🔥" : "↩️";
+    spotlightTitle.textContent = zoneInfo.isRed ? "Perfect!" : `Замах (${zoneInfo.label})`;
+    spotlightSub.textContent = `Закидаємо вперед${perfectBonusText}`;
+
+    setTimeout(() => {
+      if (phase !== "waiting") return;
+      rodVisualWrap.classList.remove("windup");
+      void rodVisualWrap.offsetWidth;
+      rodVisualWrap.classList.add("casting-forward");
+      castBtn.textContent = tr("waitingBtn");
+      const bEl = document.getElementById("bobber"); if (bEl) bEl.setAttribute("cy", "128");
+      fishingLine.setAttribute("y2", "128");
+      triggerRipple();
+
+      spotlightEmoji.innerHTML = zoneInfo.isRed ? "✨" : "⏳";
+      spotlightTitle.textContent = zoneInfo.isRed ? "Perfect! Закинуто у воду" : "Закинуто вперед у воду...";
+      spotlightSub.textContent = `Локація: ${getCurrentLocation().name}${perfectBonusText}`;
+
+      queuedFish777ThisCast = (state.cleanStreakForAdmin777 || 0) >= 1;
+      const delay = 1100 + Math.random() * 1600;
+      setTimeout(() => {
+        startReeling();
+      }, delay);
+    }, 260);
+  }
+
+  function startReeling() {
+    if (phase !== "waiting") return;
+    phase = "reeling";
+    clearHookedFish();
+    const rod = getCurrentRod();
+    const loc = getCurrentLocation();
+    targetFish = pickFishForLocation(loc);
+
+    const rarObj = RARITIES[targetFish.rarity] || RARITIES[0];
+    const isAdminBoss = targetFish.rarity === 7;
+    const diffMult = rarObj.difficultyMult || 1.0;
+    const rodRadiusBonus = 1 + (rod.tier - 1) * 0.12;
+    const rawZone = rod.zoneWidth * rodRadiusBonus;
+    if (isAdminBoss) {
+      // Навіть для рідкісної/адмін-риби зона та стартовий прогрес тепер реальні
+      zoneWidth = rod.tier === 13 ? 0.24 : 0.16;
+      catchProgress = 55;
+    } else {
+      zoneWidth = Math.max(0.24, Math.min(0.85, (rawZone * 1.35) / Math.pow(diffMult, 0.22)));
+      catchProgress = 58;
+    }
+    zonePos = 0.5 - zoneWidth * 0.5;
+    cursorPos = 0.5;
+    holdingRight = false;
+
+    rodVisualWrap.classList.remove("windup", "casting-forward", "landing-fish");
+    rodVisualWrap.classList.add("reeling");
+    triggerRipple();
+
+    castBtn.style.display = "none";
+    catchMeterWrap.classList.add("active");
+
+    if (targetZone) targetZone.classList.add("yellow-catch-zone");
+    spotlightEmoji.textContent = "🎣";
+    spotlightTitle.textContent = tr("biteTitle");
+    spotlightSub.textContent = tr("biteSub");
+
+    lastFrameTime = performance.now();
+    rafId = requestAnimationFrame(stepReeling);
+  }
+
+  function stepReeling(now) {
+    if (phase !== "reeling") return;
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    const rod = getCurrentRod();
+    const isAdminBoss = Boolean(targetFish && targetFish.rarity === 7);
+    const rarObj = targetFish ? (RARITIES[targetFish.rarity] || RARITIES[0]) : RARITIES[0];
+    const diffMult = rarObj.difficultyMult || 1.0;
+    const oscMult = rod.oscMult || 1.0;
+
+    const moveSpeed = isAdminBoss
+      ? 0.92
+      : Math.min(1.35, (0.64 + rod.power * 0.04) * (0.85 + diffMult * 0.12));
+
+    if (holdingRight) {
+      cursorPos += moveSpeed * dt;
+    } else {
+      cursorPos -= moveSpeed * dt;
+    }
+
+    if (isAdminBoss) {
+      const chaoticWave = Math.sin(now * 0.0042) * 0.22 + Math.cos(now * 0.0075) * 0.08;
+      const desiredCenter = 0.5 + chaoticWave;
+      const desiredZonePos = Math.max(0.02, Math.min(0.98 - zoneWidth, desiredCenter - zoneWidth * 0.5));
+      zonePos += (desiredZonePos - zonePos) * Math.min(1, 4.2 * dt);
+    } else {
+      const fishPull = Math.min(0.24, (diffMult - 1) * 0.09);
+      const desiredCenter = 0.5 + Math.sin(now * (0.0013 + diffMult * 0.00035)) * fishPull;
+      const desiredZonePos = Math.max(0.02, Math.min(0.98 - zoneWidth, desiredCenter - zoneWidth * 0.5));
+      const zoneFollowSpeed = (0.78 + (diffMult - 1) * 0.55) * Math.min(1.0, oscMult);
+      zonePos += (desiredZonePos - zonePos) * Math.min(1, zoneFollowSpeed * dt);
+    }
+    zonePos = Math.max(0.02, Math.min(0.98 - zoneWidth, zonePos));
+    cursorPos = Math.max(0.0, Math.min(1.0, cursorPos));
+
+    const bait = getCurrentBait();
+    const inZone = cursorPos >= (zonePos - 0.015) && cursorPos <= (zonePos + zoneWidth + 0.015);
+    if (isAdminBoss) {
+      if (inZone) {
+        catchProgress += (rod.tier === 13 ? 42.0 : 32.0) * dt;
+      } else {
+        catchProgress -= (rod.tier === 13 ? 11.0 : 14.0) * dt;
+      }
+    } else if (inZone) {
+      catchProgress += ((44 + rod.power * 3.5 + bait.speedBonus) / Math.pow(diffMult, 0.28)) * dt;
+    } else {
+      catchProgress -= (11.5 * Math.pow(diffMult, 0.28)) * dt;
+    }
+
+    targetZone.style.left = `${(zonePos * 100).toFixed(2)}%`;
+    targetZone.style.width = `${(zoneWidth * 100).toFixed(2)}%`;
+    cursorMarker.style.left = `${(cursorPos * 100).toFixed(2)}%`;
+    progressFill.style.width = `${Math.max(0, Math.min(100, catchProgress)).toFixed(1)}%`;
+
+    if (catchProgress >= 100) {
+      finishCatch(true);
+      return;
+    }
+    if (catchProgress <= 0) {
+      finishCatch(false);
+      return;
+    }
+
+    rafId = requestAnimationFrame(stepReeling);
+  }
+
+  function finishCatch(success) {
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    holdingRight = false;
+    phase = "idle";
+
+    catchMeterWrap.classList.remove("active");
+    castBtn.style.display = "inline-block";
+    castBtn.disabled = false;
+    castBtn.textContent = tr("castBtn");
+    rodVisualWrap.classList.remove("windup", "casting-forward", "reeling");
+    rodVisualWrap.classList.add("landing-fish");
+    const bEl = document.getElementById("bobber"); if (bEl) bEl.setAttribute("cy", "118");
+    fishingLine.setAttribute("y2", "118");
+
+    if (targetZone) targetZone.classList.remove("yellow-catch-zone");
+    queuedFish777ThisCast = false;
+
+    if (success && targetFish) {
+      const caught = targetFish;
+      const is777 = caught.id === 777;
+      const loc = getCurrentLocation();
+      const rod = getCurrentRod();
+      const bait = getCurrentBait();
+      const hasAdminReward = (rod.tier === 13 || bait.id === 9);
+      const sellPrice = is777 ? 77777 : (hasAdminReward ? 10000000 : Math.max(1, Math.round(caught.value * loc.mult)));
+      const xpGain = is777 ? 777 : (hasAdminReward ? 999999 : Math.round((20 + caught.rarity * 18 + bait.xpBonus) * loc.mult));
+
+      if (is777) {
+        state.cleanStreakForAdmin777 = 0;
+        state.coins = clampCoins(state.coins + sellPrice);
+        state.inventory.push({
+          id: caught.id,
+          name: caught.name,
+          rarity: caught.rarity,
+          value: caught.value
+        });
+      } else {
+        state.cleanStreakForAdmin777 = Math.min(1, (state.cleanStreakForAdmin777 || 0) + 1);
+        if (hasAdminReward) {
+          state.coins = clampCoins(state.coins + 10000000);
+          state.level = 999;
+          state.xp = xpNeededForLevel(999) - 1;
+        } else {
+          state.inventory.push({
+            id: caught.id,
+            name: caught.name,
+            rarity: caught.rarity,
+            value: caught.value
+          });
+        }
+      }
+
+      if (!state.discovered.includes(caught.id)) {
+        state.discovered.push(caught.id);
+      }
+      const xpRes = hasAdminReward && !is777 ? { gain: xpGain, leveledUp: true, newLevel: state.level } : addXp(xpGain);
+      saveState();
+      updateHud();
+
+      showCenterCaughtFish(caught, sellPrice, is777 ? 3800 : 3000);
+      spotlightEmoji.innerHTML = renderFishSvg(caught, 42);
+      spotlightTitle.textContent = is777
+        ? `🎉 СЮРПРИЗ! Витягнуто #777 АДМІНСЬКА РИБА! (+${xpGain} XP)`
+        : `Витягнуто: ${caught.name}! (+${xpGain} XP)`;
+      const nextHint = is777
+        ? "Цикл оновлено · 0/1 до наступної Адмінської"
+        : (state.cleanStreakForAdmin777 >= 2
+            ? "1/1 чистий улов! Наступний улов — #777 Адмінська риба!"
+            : `Прогрес до Адмінської: ${state.cleanStreakForAdmin777}/1 без помилок`);
+      spotlightSub.textContent = `${nextHint} · Ціна: ${sellPrice.toLocaleString("uk-UA")} 🪙`;
+      showToast(is777 ? "👑 Витягнуто #777 Адмінську рибу!" : (xpRes.leveledUp ? `🎉 Рівень ${xpRes.newLevel}! +${xpGain} XP` : `+${xpGain} XP`));
+    } else {
+      clearHookedFish();
+      state.cleanStreakForAdmin777 = 0;
+      state.coins = clampCoins(state.coins + 2);
+      const smallXp = 12;
+      const xpRes = addXp(smallXp);
+      saveState();
+      updateHud();
+      spotlightEmoji.textContent = "💨";
+      spotlightTitle.textContent = `Риба зірвалася (+${smallXp} XP за спробу)`;
+      spotlightSub.textContent = "Промах на шкалі — серію до Адмінської скинуто (0/1)";
+      showToast(`+${smallXp} XP`);
+    }
+
+    targetFish = null;
+  }
+
+  function setHoldRight(active) {
+    if (phase === "reeling") {
+      holdingRight = active;
+    }
+  }
+
+  castBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (phase === "idle") {
+      beginChargeCast();
+    }
+  });
+
+  document.addEventListener("pointerdown", (e) => {
+    if (overlayPanel.classList.contains("open") || dropdownMenu.classList.contains("open")) return;
+    if (phase === "reeling") {
+      setHoldRight(true);
+    }
+  });
+
+  document.addEventListener("pointerup", () => {
+    if (chargingCast) releaseChargeCast();
+    setHoldRight(false);
+  });
+
+  document.addEventListener("pointercancel", () => {
+    if (chargingCast) releaseChargeCast();
+    setHoldRight(false);
+  });
+
+  window.addEventListener("blur", () => {
+    if (chargingCast) releaseChargeCast();
+    setHoldRight(false);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" || e.code === "ArrowRight") {
+      if (phase === "reeling") {
+        e.preventDefault();
+        setHoldRight(true);
+      } else if (phase === "idle" && e.code === "Space" && !overlayPanel.classList.contains("open")) {
+        e.preventDefault();
+        if (!chargingCast) beginChargeCast();
+      }
+    }
+  });
+
+  document.addEventListener("keyup", (e) => {
+    if (e.code === "Space" || e.code === "ArrowRight") {
+      if (chargingCast && e.code === "Space") {
+        e.preventDefault();
+        releaseChargeCast();
+      }
+      setHoldRight(false);
+    }
+  });
+
+  document.addEventListener("copy", (e) => e.preventDefault());
+  document.addEventListener("cut", (e) => e.preventDefault());
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.addEventListener("dragstart", (e) => e.preventDefault());
+
+  // ВСТАВТЕ СЮДИ ВАШІ РЕАЛЬНІ ПЛАТІЖНІ ПОСИЛАННЯ ДЛЯ ОПЛАТИ КАРТКОЮ:
+  // Наприклад: посилання на сторінку оплати LiqPay, Stripe Checkout, WayForPay або mono-банку
+  // Якщо вказати `createCheckoutUrl` (endpoint на вашому сервері), гра створюватиме персональний рахунок під суму та товар,
+  // а після оплати перевірятиме статус через `verifyWebhookUrl` перед тим як видати товар.
+  const PAYOUT_SETTINGS_KEY = "WORLD_FISHING_OWNER_PAYOUT_V1";
+
+  function loadPayoutSettings() {
+    try {
+      const raw = localStorage.getItem(PAYOUT_SETTINGS_KEY);
+      if (!raw) return { cardNumber: "", cardCheckoutUrl: "", monoUrl: "" };
+      const parsed = JSON.parse(raw);
+      return {
+        cardNumber: typeof parsed.cardNumber === "string" ? parsed.cardNumber : "",
+        cardCheckoutUrl: typeof parsed.cardCheckoutUrl === "string" ? parsed.cardCheckoutUrl : "",
+        monoUrl: typeof parsed.monoUrl === "string" ? parsed.monoUrl : ""
+      };
+    } catch (_) {
+      return { cardNumber: "", cardCheckoutUrl: "", monoUrl: "" };
+    }
+  }
+
+  function savePayoutSettings(settings) {
+    try {
+      localStorage.setItem(PAYOUT_SETTINGS_KEY, JSON.stringify(settings));
+    } catch (_) {}
+  }
+
+  // ВСТАВТЕ СЮДИ ВАШІ РЕАЛЬНІ ПЛАТІЖНІ ПОСИЛАННЯ ДЛЯ ОПЛАТИ КАРТКОЮ:
+  // Кошти з карток покупців зараховуються на вашу картку через підключений еквайринг (LiqPay / WayForPay / Stripe) або mono-банку.
+  const REAL_PAYMENT_CONFIG = {
+    recipientCard: "5168 7520 2806 9832",     // Номер вашої картки отримувача
+    cardCheckoutUrl: "",   // Пряме посилання на оплату карткою (LiqPay / Stripe / WayForPay), прив'язане до вашої картки
+    monoUrl: "",           // Посилання на вашу mono-банку / оплату на картку (напр. https://send.monobank.ua/...)
+    createCheckoutUrl: "", // Опціонально: ваш бекенд POST { itemTitle, amountUah, recipientCard } -> { checkoutUrl, orderId }
+    verifyWebhookUrl: ""   // Опціонально: ваш бекенд POST { orderId, itemTitle, amountUah } -> { paid: true }
+  };
+
+  const payModalBackdrop = document.getElementById("pay-modal-backdrop");
+  const payModalTitle = document.getElementById("pay-modal-title");
+  const payModalDesc = document.getElementById("pay-modal-desc");
+  const payModalClose = document.getElementById("pay-modal-close");
+  const payConfirmBtn = document.getElementById("pay-confirm-btn");
+  const payLinkCard = document.getElementById("pay-link-card");
+  const payLinkMono = document.getElementById("pay-link-mono");
+  const payStatusMsg = document.getElementById("pay-status-msg");
+  let pendingBuyHandler = null;
+  let pendingPaymentMeta = null;
+
+  function buildPaymentUrl(baseUrl, itemTitle, priceUah) {
+    if (!baseUrl) return "";
+    try {
+      const u = new URL(baseUrl);
+      u.searchParams.set("amount", String(priceUah));
+      u.searchParams.set("comment", itemTitle);
+      return u.toString();
+    } catch (_) {
+      return baseUrl;
+    }
+  }
+
+  function applyPaymentLink(anchorEl, url, label) {
+    if (!anchorEl) return;
+    if (url) {
+      anchorEl.href = url;
+      anchorEl.textContent = label;
+      anchorEl.style.opacity = "1";
+      anchorEl.style.pointerEvents = "auto";
+    } else {
+      anchorEl.href = "#";
+      anchorEl.textContent = `${label} (не налаштовано)`;
+      anchorEl.style.opacity = "0.55";
+      anchorEl.style.pointerEvents = "none";
+    }
+  }
+
+  function getEffectivePayoutConfig() {
+    const saved = loadPayoutSettings();
+    return {
+      cardNumber: (saved.cardNumber || REAL_PAYMENT_CONFIG.recipientCard || "").trim(),
+      cardCheckoutUrl: (saved.cardCheckoutUrl || REAL_PAYMENT_CONFIG.cardCheckoutUrl || "").trim(),
+      monoUrl: (saved.monoUrl || REAL_PAYMENT_CONFIG.monoUrl || "").trim(),
+      createCheckoutUrl: (REAL_PAYMENT_CONFIG.createCheckoutUrl || "").trim(),
+      verifyWebhookUrl: (REAL_PAYMENT_CONFIG.verifyWebhookUrl || "").trim()
+    };
+  }
+
+  const payRecipientBox = document.getElementById("pay-recipient-box");
+  const payRecipientCardText = document.getElementById("pay-recipient-card-text");
+  const payCopyCardBtn = document.getElementById("pay-copy-card-btn");
+
+  if (payCopyCardBtn) {
+    payCopyCardBtn.addEventListener("click", async () => {
+      const cfg = getEffectivePayoutConfig();
+      if (!cfg.cardNumber) return;
+      const digitsOnly = cfg.cardNumber.replace(/\s+/g, "");
+      try {
+        await navigator.clipboard.writeText(digitsOnly);
+        showToast("📋 Номер картки скопійовано");
+      } catch (_) {
+        showToast(`Картка: ${cfg.cardNumber}`);
+      }
+    });
+  }
+
+  async function openPayModal(itemTitle, priceUah, onConfirm) {
+    pendingBuyHandler = typeof onConfirm === "function" ? onConfirm : null;
+    const orderId = `wf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const payoutCfg = getEffectivePayoutConfig();
+    pendingPaymentMeta = { itemTitle, priceUah, orderId, openedAt: Date.now(), payoutCfg };
+
+    if (payModalTitle) payModalTitle.textContent = itemTitle;
+    if (payModalDesc) payModalDesc.textContent = `Списання з картки покупця: ${priceUah} грн`;
+
+    if (payRecipientBox && payRecipientCardText) {
+      if (payoutCfg.cardNumber) {
+        payRecipientCardText.textContent = payoutCfg.cardNumber;
+        payRecipientBox.style.display = "flex";
+      } else {
+        payRecipientBox.style.display = "none";
+      }
+    }
+
+    let resolvedCardUrl = buildPaymentUrl(payoutCfg.cardCheckoutUrl, itemTitle, priceUah);
+    let resolvedMonoUrl = buildPaymentUrl(payoutCfg.monoUrl, itemTitle, priceUah);
+
+    if (payoutCfg.createCheckoutUrl) {
+      try {
+        const res = await fetch(payoutCfg.createCheckoutUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId,
+            itemTitle,
+            amountUah: priceUah,
+            recipientCard: payoutCfg.cardNumber.replace(/\s+/g, "")
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.checkoutUrl) {
+          resolvedCardUrl = data.checkoutUrl;
+          if (data.orderId) pendingPaymentMeta.orderId = data.orderId;
+        }
+      } catch (_) {}
+    }
+
+    applyPaymentLink(payLinkCard, resolvedCardUrl, `💳 Оплатити карткою ${priceUah} грн`);
+    applyPaymentLink(payLinkMono, resolvedMonoUrl, `🏦 Оплатити через mono ${priceUah} грн`);
+
+    if (!resolvedCardUrl && !resolvedMonoUrl && !payoutCfg.cardNumber) {
+      if (payStatusMsg) {
+        payStatusMsg.style.color = "#fca5a5";
+        payStatusMsg.textContent = "Власник ще не вказав картку або платіжне посилання (у меню Донат → 🔑 → 💳 Моя картка).";
+      }
+      if (payConfirmBtn) payConfirmBtn.disabled = true;
+    } else {
+      if (payStatusMsg) {
+        payStatusMsg.style.color = "#cbd5e1";
+        payStatusMsg.textContent = resolvedCardUrl || resolvedMonoUrl
+          ? "Перейдіть за посиланням, введіть дані своєї картки та оплатіть рахунок."
+          : "Перекажіть вказану суму на картку отримувача вище та натисніть «✅ Я оплатив».";
+      }
+      if (payConfirmBtn) payConfirmBtn.disabled = false;
+    }
+
+    if (payModalBackdrop) payModalBackdrop.classList.add("open");
+  }
+
+  function closePayModal() {
+    pendingBuyHandler = null;
+    pendingPaymentMeta = null;
+    if (payModalBackdrop) payModalBackdrop.classList.remove("open");
+  }
+
+  if (payModalClose) payModalClose.addEventListener("click", closePayModal);
+  if (payModalBackdrop) {
+    payModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === payModalBackdrop) closePayModal();
+    });
+  }
+  if (payConfirmBtn) {
+    payConfirmBtn.addEventListener("click", async () => {
+      const fn = pendingBuyHandler;
+      const meta = pendingPaymentMeta;
+      if (!fn || !meta) return;
+
+      const cfg = meta.payoutCfg || getEffectivePayoutConfig();
+      if (!cfg.cardCheckoutUrl && !cfg.monoUrl && !cfg.createCheckoutUrl && !cfg.cardNumber) {
+        showToast("Спочатку вкажіть картку або платіжне посилання");
+        return;
+      }
+
+      if (cfg.verifyWebhookUrl) {
+        payConfirmBtn.disabled = true;
+        if (payStatusMsg) {
+          payStatusMsg.style.color = "#fde047";
+          payStatusMsg.textContent = "Перевіряємо списання коштів на сервері...";
+        }
+        try {
+          const resp = await fetch(cfg.verifyWebhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: meta.orderId, itemTitle: meta.itemTitle, amountUah: meta.priceUah })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.paid) {
+            payConfirmBtn.disabled = false;
+            if (payStatusMsg) {
+              payStatusMsg.style.color = "#fca5a5";
+              payStatusMsg.textContent = "Списання ще не підтверджено. Завершіть оплату карткою і натисніть ще раз.";
+            }
+            return;
+          }
+        } catch (_) {
+          payConfirmBtn.disabled = false;
+          if (payStatusMsg) {
+            payStatusMsg.style.color = "#fca5a5";
+            payStatusMsg.textContent = "Помилка з'єднання з сервером перевірки оплати.";
+          }
+          return;
+        }
+      }
+
+      closePayModal();
+      fn();
+    });
+  }
+
+  const OWNER_SECRET_PIN = "12042015";
+  const ownerModalBackdrop = document.getElementById("owner-modal-backdrop");
+  const ownerPinInput = document.getElementById("owner-pin-input");
+  const ownerPinSubmit = document.getElementById("owner-pin-submit");
+  const ownerPinCancel = document.getElementById("owner-pin-cancel");
+
+  function openOwnerPinModal() {
+    if (ownerPinInput) ownerPinInput.value = "";
+    if (ownerModalBackdrop) ownerModalBackdrop.classList.add("open");
+    if (ownerPinInput) setTimeout(() => ownerPinInput.focus(), 60);
+  }
+
+  function closeOwnerPinModal() {
+    if (ownerModalBackdrop) ownerModalBackdrop.classList.remove("open");
+  }
+
+  if (ownerPinCancel) ownerPinCancel.addEventListener("click", closeOwnerPinModal);
+  if (ownerModalBackdrop) {
+    ownerModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === ownerModalBackdrop) closeOwnerPinModal();
+    });
+  }
+  if (ownerPinSubmit) {
+    ownerPinSubmit.addEventListener("click", () => {
+      const entered = (ownerPinInput ? ownerPinInput.value : "").trim();
+      if (entered === OWNER_SECRET_PIN) {
+        state.isOwner = true;
+        state.infiniteOwner = true;
+        state.coins = MAX_COINS;
+        saveState();
+        updateHud();
+        closeOwnerPinModal();
+        showToast("👑 Режим Власника активовано!");
+        if (activePanel === "donate") renderPanel();
+        openPayoutSettingsModal();
+      } else {
+        showToast("❌ Невірний PIN власника");
+      }
+    });
+  }
+
+
+  const payoutModalBackdrop = document.getElementById("payout-modal-backdrop");
+  const payoutCardInput = document.getElementById("payout-card-input");
+  const payoutCardUrlInput = document.getElementById("payout-card-url-input");
+  const payoutMonoUrlInput = document.getElementById("payout-mono-url-input");
+  const payoutSaveBtn = document.getElementById("payout-save-btn");
+  const payoutCancelBtn = document.getElementById("payout-cancel-btn");
+
+  function formatCardDisplay(raw) {
+    const digits = String(raw || "").replace(/\D/g, "").slice(0, 16);
+    return digits.replace(/(.{4})/g, "$1 ").trim();
+  }
+
+  if (payoutCardInput) {
+    payoutCardInput.addEventListener("input", () => {
+      payoutCardInput.value = formatCardDisplay(payoutCardInput.value);
+    });
+  }
+
+  function openPayoutSettingsModal() {
+    const cfg = getEffectivePayoutConfig();
+    if (payoutCardInput) payoutCardInput.value = formatCardDisplay(cfg.cardNumber);
+    if (payoutCardUrlInput) payoutCardUrlInput.value = cfg.cardCheckoutUrl;
+    if (payoutMonoUrlInput) payoutMonoUrlInput.value = cfg.monoUrl;
+    if (payoutModalBackdrop) payoutModalBackdrop.classList.add("open");
+  }
+
+  function closePayoutSettingsModal() {
+    if (payoutModalBackdrop) payoutModalBackdrop.classList.remove("open");
+  }
+
+  if (payoutCancelBtn) payoutCancelBtn.addEventListener("click", closePayoutSettingsModal);
+  if (payoutModalBackdrop) {
+    payoutModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === payoutModalBackdrop) closePayoutSettingsModal();
+    });
+  }
+  if (payoutSaveBtn) {
+    payoutSaveBtn.addEventListener("click", () => {
+      const cardNumber = formatCardDisplay(payoutCardInput ? payoutCardInput.value : "");
+      const cardCheckoutUrl = (payoutCardUrlInput ? payoutCardUrlInput.value : "").trim();
+      const monoUrl = (payoutMonoUrlInput ? payoutMonoUrlInput.value : "").trim();
+      savePayoutSettings({ cardNumber, cardCheckoutUrl, monoUrl });
+      closePayoutSettingsModal();
+      showToast("✅ Дані вашої картки збережено!");
+    });
+  }
+
+  updateHud();
+  saveState();
+})();
+</script>
+</body>
+</html>
